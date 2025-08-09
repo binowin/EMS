@@ -19,27 +19,23 @@ const teacherUser: User = {
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
+  const [role, setRole] = useState<UserRole>('student');
 
-  const updateUserRole = useCallback(() => {
-    if (typeof window !== "undefined") {
-      const storedRole = localStorage.getItem("userRole");
-      if (storedRole === 'teacher') {
+  useEffect(() => {
+    // This is a mock authentication. 
+    // In a real app, you would handle login state and user roles.
+    const urlParams = new URLSearchParams(window.location.search);
+    const roleParam = urlParams.get('role');
+
+    if (roleParam === 'teacher') {
         setUser(teacherUser);
-      } else {
+        setRole('teacher');
+    } else {
         setUser(studentUser);
-      }
+        setRole('student');
     }
   }, []);
 
-  useEffect(() => {
-    updateUserRole();
 
-    window.addEventListener('storage', updateUserRole);
-
-    return () => {
-      window.removeEventListener('storage', updateUserRole);
-    };
-  }, [updateUserRole]);
-
-  return { user };
+  return { user, role };
 }

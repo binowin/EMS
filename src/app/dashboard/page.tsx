@@ -5,6 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { FileText, PlusCircle, BarChart2, ArrowRight, BookOpen, Clock, CheckCircle } from "lucide-react";
+import { useState, useEffect } from "react";
+import type { UserRole } from "@/lib/types";
 
 function StudentDashboard() {
   return (
@@ -120,14 +122,14 @@ function TeacherDashboard() {
 }
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+    const { user, role } = useAuth();
 
   if (!user) {
     return (
         <div className="flex items-center justify-center h-[calc(100vh-57px)]">
             <div className="text-center">
                 <p className="text-lg">Loading user data...</p>
-                <p className="text-sm text-muted-foreground">Please log in or select a role using the switch in the header.</p>
+                <p className="text-sm text-muted-foreground">Please log in to continue.</p>
             </div>
       </div>
     );
@@ -135,7 +137,7 @@ export default function DashboardPage() {
 
   return (
     <div className="container mx-auto">
-      {user.role === 'student' ? <StudentDashboard /> : <TeacherDashboard />}
+      {role === 'student' ? <StudentDashboard /> : <TeacherDashboard />}
     </div>
   );
 }

@@ -7,30 +7,9 @@ import { Menu, LogIn, UserPlus } from "lucide-react";
 import Logo from "./logo";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Label } from "./ui/label";
-import { Switch } from "./ui/switch";
-import { useEffect, useState } from "react";
 
 export default function Header() {
   const pathname = usePathname();
-  const [isTeacher, setIsTeacher] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const storedRole = localStorage.getItem("userRole");
-      if (storedRole === 'teacher') {
-        setIsTeacher(true);
-      }
-    }
-  }, []);
-
-  const handleRoleChange = (isTeacher: boolean) => {
-    setIsTeacher(isTeacher);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("userRole", isTeacher ? 'teacher' : 'student');
-      window.dispatchEvent(new Event('storage'));
-    }
-  };
 
   const navLinks = [
     { href: "/dashboard", label: "Dashboard" },
@@ -92,17 +71,6 @@ export default function Header() {
           </div>
           
           <div className="flex items-center gap-4">
-             <div className="flex items-center space-x-2">
-                <Label htmlFor="role-switch">Student</Label>
-                <Switch 
-                  id="role-switch" 
-                  checked={isTeacher} 
-                  onCheckedChange={handleRoleChange} 
-                  aria-label="Switch user role"
-                />
-                <Label htmlFor="role-switch">Teacher</Label>
-              </div>
-
             <nav className="hidden md:flex items-center gap-2">
               <Button variant="ghost" asChild>
                 <Link href="/login">
