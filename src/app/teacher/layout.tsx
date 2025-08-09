@@ -16,7 +16,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === "/dashboard"}>
-                <Link href="/dashboard">
+                <Link href="/dashboard?role=teacher">
                   <Home />
                   <span>Dashboard</span>
                 </Link>

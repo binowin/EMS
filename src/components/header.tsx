@@ -11,8 +11,7 @@ import { cn } from "@/lib/utils";
 export default function Header() {
   const pathname = usePathname();
 
-  const navLinks = [
-    { href: "/dashboard", label: "Dashboard" },
+  const navLinks: { href: string, label: string }[] = [
   ];
 
   return (
@@ -71,6 +70,10 @@ export default function Header() {
           </div>
           
           <div className="flex items-center gap-4">
+             <Link href="/" className="mr-6 flex items-center space-x-2 md:hidden">
+                  <Logo className="h-6 w-6 text-primary" />
+                  <span className="font-bold">LakYota Exam</span>
+            </Link>
             <nav className="hidden md:flex items-center gap-2">
               <Button variant="ghost" asChild>
                 <Link href="/login">
