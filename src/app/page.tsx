@@ -22,12 +22,12 @@ export default function Home() {
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
                   <Button asChild size="lg">
-                    <Link href="/dashboard">
+                    <Link href="/register">
                       Start as a Student
                     </Link>
                   </Button>
                   <Button asChild variant="secondary" size="lg">
-                    <Link href="/dashboard?role=teacher">
+                    <Link href="/register?role=teacher">
                       Enter as a Teacher
                     </Link>
                   </Button>

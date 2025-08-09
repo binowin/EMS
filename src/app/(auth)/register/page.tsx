@@ -1,11 +1,27 @@
+
+'use client';
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function RegisterPage() {
+  const searchParams = useSearchParams();
+  const roleParam = searchParams.get('role');
+  const [role, setRole] = useState(roleParam || 'student');
+
+  useEffect(() => {
+    const newRole = searchParams.get('role');
+    if (newRole) {
+        setRole(newRole);
+    }
+  }, [searchParams]);
+
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-57px)] px-4">
       <Card className="w-full max-w-sm">
@@ -36,7 +52,7 @@ export default function RegisterPage() {
             </div>
              <div className="grid gap-2">
               <Label>Register as</Label>
-              <RadioGroup defaultValue="student" className="flex gap-4">
+              <RadioGroup value={role} onValueChange={setRole} className="flex gap-4">
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="student" id="student" />
                   <Label htmlFor="student">Student</Label>
