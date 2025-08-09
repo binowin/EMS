@@ -53,6 +53,10 @@ export default function RegisterPage() {
   async function onSubmit(values: FormValues) {
     try {
       await register(values.email, values.password, values.name, values.role);
+      toast({
+        title: "Registration Successful",
+        description: "You have successfully created an account.",
+      });
       router.push(`/dashboard?role=${values.role}`);
     } catch (error: any) {
         toast({
@@ -69,7 +73,7 @@ export default function RegisterPage() {
         <CardHeader>
           <CardTitle className="text-2xl font-headline">Register</CardTitle>
           <CardDescription>
-            Create an account to start your journey with LakYota Exam.
+            Create an account to start your journey with our Exam Platform.
           </CardDescription>
         </CardHeader>
         <CardContent>

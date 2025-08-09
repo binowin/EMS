@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, BookOpen, Users, Edit } from "lucide-react";
@@ -14,7 +15,7 @@ export default function Home() {
               <div className="flex flex-col justify-center space-y-4">
                 <div className="space-y-2">
                   <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                    LakYota Exam Platform
+                    Online Exam Platform
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
                     Our platform provides a realistic exam simulation, helping you prepare with confidence. For teachers, we offer robust tools to create and manage exams.
@@ -22,7 +23,7 @@ export default function Home() {
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
                   <Button asChild size="lg">
-                    <Link href="/register">
+                    <Link href="/register?role=student">
                       Start as a Student
                     </Link>
                   </Button>
