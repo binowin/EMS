@@ -12,7 +12,7 @@ export default function RegisterPage() {
         <CardHeader>
           <CardTitle className="text-2xl font-headline">Register</CardTitle>
           <CardDescription>
-            Create an account to start your journey with Lak Edu Exam.
+            Create an account to start your journey with LakYota Exam.
           </CardDescription>
         </CardHeader>
         <CardContent>

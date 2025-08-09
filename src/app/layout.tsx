@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster"
 import Header from '@/components/header';
 
 export const metadata: Metadata = {
-  title: 'Lak Edu Exam',
-  description: 'Online exam system for Lakyota Edu test',
+  title: 'LakYota Exam',
+  description: 'Online exam system for LakYota exam',
 };
 
 export default function RootLayout({

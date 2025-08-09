@@ -14,7 +14,7 @@ export default function Home() {
               <div className="flex flex-col justify-center space-y-4">
                 <div className="space-y-2">
                   <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                    Lak Edu Exam: Master the JFT-Basic
+                    LakYota Exam: Master the JFT-Basic
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
                     Our platform provides a realistic simulation of the JFT-Basic exam, helping you prepare with confidence. For teachers, we offer robust tools to create and manage exams.
@@ -94,7 +94,7 @@ export default function Home() {
         </section>
       </main>
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
-        <p className="text-xs text-muted-foreground">&copy; 2024 Lak Edu Exam. All rights reserved.</p>
+        <p className="text-xs text-muted-foreground">&copy; 2024 LakYota Exam. All rights reserved.</p>
       </footer>
     </div>
   );
