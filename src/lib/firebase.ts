@@ -6,10 +6,10 @@ import { getAuth } from "firebase/auth";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyCGBlG2LiS0fAsDhW66MSieRkYWz29tyvE",
+  apiKey: "YOUR_API_KEY",
   authDomain: "lakyota-education.firebaseapp.com",
   projectId: "lakyota-education",
-  storageBucket: "lakyota-education.firebasestorage.app",
+  storageBucket: "lakyota-education.appspot.com",
   messagingSenderId: "393617873156",
   appId: "1:393617873156:web:b1ae7c8041762865a39851"
 };
