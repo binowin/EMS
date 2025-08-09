@@ -6,15 +6,31 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetTrigger, SheetContent } from "@/components/ui/sheet";
 import { Menu, LogIn, UserPlus, LogOut, UserCircle } from "lucide-react";
 import Logo from "./logo";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Header() {
   const pathname = usePathname();
-  const { user, role } = useAuth();
+  const { user, role, logout } = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const handleLogout = async () => {
+    try {
+        await logout();
+        router.push('/login');
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Logout Failed",
+            description: error.message,
+        })
+    }
+  }
 
   const navLinks: { href: string, label: string }[] = [
   ];
@@ -71,10 +87,10 @@ export default function Header() {
                   ))}
                    {user ? (
                      <div className="border-t pt-4">
-                        <Link href="/login" className="flex items-center gap-2 text-foreground">
-                            <LogOut className="h-4 w-4" />
+                        <Button onClick={handleLogout} variant="ghost" className="w-full justify-start px-0">
+                            <LogOut className="h-4 w-4 mr-2" />
                             Logout
-                        </Link>
+                        </Button>
                      </div>
                    ) : (
                     <>
@@ -118,17 +134,15 @@ export default function Header() {
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link href="/dashboard">
+                    <Link href={`/dashboard?role=${role}`}>
                       <UserCircle className="mr-2 h-4 w-4" />
                       <span>Dashboard (<span className="capitalize">{role}</span>)</span>
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/login">
+                  <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
                       <LogOut className="mr-2 h-4 w-4" />
                       <span>Log out</span>
-                    </Link>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

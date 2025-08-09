@@ -7,20 +7,61 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+
+const formSchema = z.object({
+  name: z.string().min(2),
+  email: z.string().email(),
+  password: z.string().min(6),
+  role: z.enum(['student', 'teacher']),
+});
+
+type FormValues = z.infer<typeof formSchema>;
 
 export default function RegisterPage() {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const { register } = useAuth();
+  const { toast } = useToast();
+
   const roleParam = searchParams.get('role');
-  const [role, setRole] = useState(roleParam || 'student');
+  
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      role: roleParam === 'teacher' ? 'teacher' : 'student',
+    },
+  });
 
   useEffect(() => {
     const newRole = searchParams.get('role');
     if (newRole) {
-        setRole(newRole);
+        form.setValue('role', newRole === 'teacher' ? 'teacher' : 'student');
     }
-  }, [searchParams]);
+  }, [searchParams, form]);
+
+  async function onSubmit(values: FormValues) {
+    try {
+      await register(values.email, values.password, values.name, values.role);
+      router.push(`/dashboard?role=${values.role}`);
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Registration Failed",
+            description: error.message,
+        });
+    }
+  }
 
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-57px)] px-4">
@@ -32,41 +73,82 @@ export default function RegisterPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="name">Name</Label>
-              <Input id="name" placeholder="John Doe" required />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
-                required
+           <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
+                <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Name</FormLabel>
+                        <FormControl>
+                        <Input placeholder="John Doe" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                        <Input placeholder="m@example.com" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Password</FormLabel>
+                        <FormControl>
+                        <Input type="password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="role"
+                    render={({ field }) => (
+                    <FormItem className="space-y-3">
+                        <FormLabel>Register as</FormLabel>
+                        <FormControl>
+                        <RadioGroup
+                            onValueChange={field.onChange}
+                            value={field.value}
+                            className="flex gap-4"
+                        >
+                            <FormItem className="flex items-center space-x-2">
+                            <FormControl>
+                                <RadioGroupItem value="student" />
+                            </FormControl>
+                            <FormLabel className="font-normal">Student</FormLabel>
+                            </FormItem>
+                            <FormItem className="flex items-center space-x-2">
+                            <FormControl>
+                                <RadioGroupItem value="teacher" />
+                            </FormControl>
+                            <FormLabel className="font-normal">Teacher</FormLabel>
+                            </FormItem>
+                        </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" required />
-            </div>
-             <div className="grid gap-2">
-              <Label>Register as</Label>
-              <RadioGroup value={role} onValueChange={setRole} className="flex gap-4">
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="student" id="student" />
-                  <Label htmlFor="student">Student</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="teacher" id="teacher" />
-                  <Label htmlFor="teacher">Teacher</Label>
-                </div>
-              </RadioGroup>
-            </div>
-            <Button type="submit" className="w-full">
-              Create Account
-            </Button>
-          </form>
+                <Button type="submit" className="w-full">
+                    Create Account
+                </Button>
+            </form>
+          </Form>
           <div className="mt-4 text-center text-sm">
             Already have an account?{" "}
             <Link href="/login" className="underline text-primary">
