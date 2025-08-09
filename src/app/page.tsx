@@ -27,7 +27,7 @@ export default function Home() {
                     </Link>
                   </Button>
                   <Button asChild variant="secondary" size="lg">
-                    <Link href="/dashboard">
+                    <Link href="/dashboard?role=teacher">
                       Enter as a Teacher
                     </Link>
                   </Button>
@@ -94,7 +94,7 @@ export default function Home() {
         </section>
       </main>
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
-        <p className="text-xs text-muted-foreground">&copy; 2025 LinX Digital Solutions. All rights reserved.</p>
+        <p className="text-xs text-muted-foreground">&copy; LinX Digital Solutions. All rights reserved.</p>
       </footer>
     </div>
   );
