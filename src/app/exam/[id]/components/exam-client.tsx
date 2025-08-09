@@ -8,7 +8,7 @@ import { Progress } from '@/components/ui/progress';
 import { AlertTriangle, Clock, ArrowLeft, ArrowRight } from 'lucide-react';
 import QuestionDisplay from './question-display';
 import ResultsDisplay from './results-display';
-import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 const EXAM_DURATION = 60 * 60; // 60 minutes in seconds
 
@@ -163,10 +163,10 @@ export default function ExamClient({ exam }: { exam: Exam }) {
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
+                       <AlertDialogCancel>Cancel</AlertDialogCancel>
                       <AlertDialogAction onClick={finishExam} className="bg-accent hover:bg-accent/90">
                         Yes, finish exam
                       </AlertDialogAction>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
