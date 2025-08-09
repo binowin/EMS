@@ -1,15 +1,20 @@
+
 "use client";
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetTrigger, SheetContent } from "@/components/ui/sheet";
-import { Menu, LogIn, UserPlus } from "lucide-react";
+import { Menu, LogIn, UserPlus, LogOut, UserCircle } from "lucide-react";
 import Logo from "./logo";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 
 export default function Header() {
   const pathname = usePathname();
+  const { user, role } = useAuth();
 
   const navLinks: { href: string, label: string }[] = [
   ];
@@ -64,6 +69,25 @@ export default function Header() {
                       {link.label}
                     </Link>
                   ))}
+                   {user ? (
+                     <div className="border-t pt-4">
+                        <Link href="/login" className="flex items-center gap-2 text-foreground">
+                            <LogOut className="h-4 w-4" />
+                            Logout
+                        </Link>
+                     </div>
+                   ) : (
+                    <>
+                        <Link href="/login" className="flex items-center gap-2 text-foreground">
+                            <LogIn className="h-4 w-4" />
+                            Login
+                        </Link>
+                        <Link href="/register" className="flex items-center gap-2 text-foreground">
+                           <UserPlus className="h-4 w-4" />
+                            Register
+                        </Link>
+                    </>
+                   )}
                 </div>
               </SheetContent>
             </Sheet>
@@ -74,18 +98,54 @@ export default function Header() {
                   <Logo className="h-6 w-6 text-primary" />
                   <span className="font-bold">LakYota Exam</span>
             </Link>
-            <nav className="hidden md:flex items-center gap-2">
-              <Button variant="ghost" asChild>
-                <Link href="/login">
-                  <LogIn className="mr-2 h-4 w-4" /> Login
-                </Link>
-              </Button>
-              <Button asChild>
-                <Link href="/register">
-                  <UserPlus className="mr-2 h-4 w-4" /> Register
-                </Link>
-              </Button>
-            </nav>
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                    <Avatar className="h-9 w-9">
+                       <AvatarFallback>{user.name?.[0]}</AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{user.name}</p>
+                      <p className="text-xs leading-none text-muted-foreground">
+                        {user.email}
+                      </p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard">
+                      <UserCircle className="mr-2 h-4 w-4" />
+                      <span>Dashboard (<span className="capitalize">{role}</span>)</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/login">
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Log out</span>
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <nav className="hidden md:flex items-center gap-2">
+                <Button variant="ghost" asChild>
+                  <Link href="/login">
+                    <LogIn className="mr-2 h-4 w-4" /> Login
+                  </Link>
+                </Button>
+                <Button asChild>
+                  <Link href="/register">
+                    <UserPlus className="mr-2 h-4 w-4" /> Register
+                  </Link>
+                </Button>
+              </nav>
+            )}
           </div>
         </div>
       </div>
