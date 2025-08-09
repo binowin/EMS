@@ -1,0 +1,117 @@
+"use client";
+
+import { useAuth } from "@/hooks/use-auth";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { FileText, PlusCircle, BarChart2, ArrowRight } from "lucide-react";
+
+function StudentDashboard() {
+  return (
+    <div className="p-4 md:p-8">
+      <h1 className="text-3xl font-bold mb-4 font-headline">Welcome, Student!</h1>
+      <p className="text-muted-foreground mb-8">Ready to test your skills? Choose an exam to begin.</p>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle>Available Exams</CardTitle>
+          <CardDescription>Select a practice exam to start.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between p-4 border rounded-lg">
+            <div className="flex items-center gap-4">
+              <FileText className="w-8 h-8 text-primary" />
+              <div>
+                <h3 className="font-semibold">JFT-Basic Practice Exam</h3>
+                <p className="text-sm text-muted-foreground">~60 Questions, 60 Minutes</p>
+              </div>
+            </div>
+            <Button asChild>
+              <Link href="/exam/jft-basic-01">
+                Start Exam <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function TeacherDashboard() {
+  return (
+    <div className="p-4 md:p-8">
+      <h1 className="text-3xl font-bold mb-4 font-headline">Teacher Dashboard</h1>
+      <p className="text-muted-foreground mb-8">Manage your exams, questions, and view student results.</p>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="hover:shadow-md transition-shadow">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Manage Questions</CardTitle>
+            <PlusCircle className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">Question Bank</div>
+            <p className="text-xs text-muted-foreground">
+              Create, edit, and organize exam questions.
+            </p>
+            <Button variant="outline" size="sm" className="mt-4" asChild>
+                <Link href="/teacher/questions">Go to Questions</Link>
+            </Button>
+          </CardContent>
+        </Card>
+        <Card className="hover:shadow-md transition-shadow">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">View Results</CardTitle>
+            <BarChart2 className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">Student Analytics</div>
+            <p className="text-xs text-muted-foreground">
+              Review performance and export results.
+            </p>
+             <Button variant="outline" size="sm" className="mt-4" asChild>
+                <Link href="/teacher/results">View Results</Link>
+            </Button>
+          </CardContent>
+        </Card>
+         <Card className="hover:shadow-md transition-shadow">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Exam Management</CardTitle>
+            <FileText className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">Publish Exams</div>
+            <p className="text-xs text-muted-foreground">
+              Manage and publish available exams for students.
+            </p>
+             <Button variant="outline" size="sm" className="mt-4" asChild>
+                <Link href="/teacher/exams">Manage Exams</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  const { user } = useAuth();
+
+  if (!user) {
+    return (
+        <div className="flex items-center justify-center h-[calc(100vh-57px)]">
+            <div className="text-center">
+                <p className="text-lg">Loading user data...</p>
+                <p className="text-sm text-muted-foreground">Please log in or select a role using the switch in the header.</p>
+            </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto">
+      {user.role === 'student' ? <StudentDashboard /> : <TeacherDashboard />}
+    </div>
+  );
+}

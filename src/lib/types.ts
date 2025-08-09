@@ -1,0 +1,47 @@
+export type UserRole = 'student' | 'teacher';
+
+export interface User {
+  uid: string;
+  email: string | null;
+  name: string | null;
+  role: UserRole;
+}
+
+export type ExamSection = 'Script and Vocabulary' | 'Conversation and Expression' | 'Listening Comprehension' | 'Reading Comprehension';
+
+export interface Question {
+  id: string;
+  section: ExamSection;
+  questionText: string;
+  choices: string[];
+  correctAnswer: string;
+  explanation?: string;
+  audioUrl?: string;
+  imageUrl?: string;
+  // For Listening section rules
+  allowReview: boolean;
+  maxPlays: number;
+}
+
+export interface Exam {
+  id: string;
+  title: string;
+  status: 'active' | 'archived';
+  questions: Question[];
+}
+
+export interface Answer {
+  questionId: string;
+  selectedAnswer: string;
+}
+
+export interface StudentExamSession {
+  sessionId: string;
+  userId: string;
+  examId: string;
+  startTime: number;
+  endTime: number | null;
+  answers: Answer[];
+  score: number;
+  sectionScores: Record<ExamSection, number>;
+}
