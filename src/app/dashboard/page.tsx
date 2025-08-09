@@ -120,7 +120,7 @@ function TeacherDashboard() {
 }
 
 export default function DashboardPage() {
-  const { user } = use_auth();
+  const { user } = useAuth();
 
   if (!user) {
     return (
