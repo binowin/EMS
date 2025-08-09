@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
-import { BarChart2, FileText, Home, Settings } from "lucide-react";
+import { BarChart2, FileText, Home, Settings, Wand2 } from "lucide-react";
 import { ReactNode } from "react";
-import Header from "@/components/header"; // Assuming a general header exists
 
 export default function TeacherLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -50,7 +49,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname.startsWith("/teacher/adaptive-tool")}>
                 <Link href="/teacher/adaptive-tool">
-                  <Settings />
+                  <Wand2 />
                   <span>Adaptive Tool</span>
                 </Link>
               </SidebarMenuButton>
