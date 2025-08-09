@@ -14,10 +14,10 @@ export default function Home() {
               <div className="flex flex-col justify-center space-y-4">
                 <div className="space-y-2">
                   <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                    LakYota Exam: Master the JFT-Basic
+                    LakYota Exam Platform
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    Our platform provides a realistic simulation of the JFT-Basic exam, helping you prepare with confidence. For teachers, we offer robust tools to create and manage exams.
+                    Our platform provides a realistic exam simulation, helping you prepare with confidence. For teachers, we offer robust tools to create and manage exams.
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
@@ -60,11 +60,11 @@ export default function Home() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <BookOpen className="w-6 h-6 text-primary" />
-                    Realistic Exam Simulation
+                    Flexible Exam Simulation
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="text-muted-foreground">
-                  Experience the JFT-Basic with authentic section structure, timing, and navigation rules.
+                  Experience exams with authentic section structure, timing, and navigation rules.
                 </CardContent>
               </Card>
               <Card>
@@ -75,14 +75,14 @@ export default function Home() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="text-muted-foreground">
-                  Receive your scaled score (10-250) immediately after completion, with a clear pass/fail indicator.
+                  Receive your score immediately after completion, with a clear pass/fail indicator.
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Edit className="w-6 h-6 text-primary" />
-                    Teacher-Friendly Management
+                    Easy Exam Management
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="text-muted-foreground">

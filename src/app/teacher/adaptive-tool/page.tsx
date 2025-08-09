@@ -70,7 +70,7 @@ export default function AdaptiveQuestionToolPage() {
             Adaptive Question Count Tool
           </CardTitle>
           <CardDescription>
-            Use AI to dynamically adjust the number of questions per section based on JFT-Basic guidelines. Set your targets and let the AI balance the exam structure.
+            Use AI to dynamically adjust the number of questions per section. Set your targets and let the AI balance the exam structure.
           </CardDescription>
         </CardHeader>
         <CardContent>
