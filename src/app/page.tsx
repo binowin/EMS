@@ -35,7 +35,7 @@ export default function Home() {
                 </div>
               </div>
               <Image
-                src="https://firebasestudio.googleapis.com/v0/client-provided-images/user-img-3b6925e0-e374-4b53-911b-c689d08405a3"
+ src="https://i.ibb.co/fdcbXvRP/Chat-GPT-Image-Aug-11-2025-04-13-17-PM.png"
                 width="600"
                 height="400"
                 alt="Lakyota Education Hero Banner"
