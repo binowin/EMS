@@ -1,7 +1,101 @@
 
 import type { Exam, Question, ExamSection } from './types';
 
+const generalKnowledgeQuestions: Question[] = [
+    {
+      id: 'gk1',
+      section: 'General Knowledge',
+      questionText: 'Which planet is known as the Red Planet?',
+      choices: ['Earth', 'Mars', 'Jupiter', 'Venus'],
+      correctAnswer: 'Mars',
+      allowReview: true,
+      maxPlays: 0,
+    },
+    {
+      id: 'gk2',
+      section: 'General Knowledge',
+      questionText: "Who wrote the play 'Romeo and Juliet'?",
+      choices: ['Charles Dickens', 'William Shakespeare', 'Jane Austen', 'Mark Twain'],
+      correctAnswer: 'William Shakespeare',
+      allowReview: true,
+      maxPlays: 0,
+    },
+    {
+      id: 'gk3',
+      section: 'General Knowledge',
+      questionText: 'What is the capital city of Japan?',
+      choices: ['Kyoto', 'Tokyo', 'Osaka', 'Nagoya'],
+      correctAnswer: 'Tokyo',
+      allowReview: true,
+      maxPlays: 0,
+    },
+    {
+      id: 'gk4',
+      section: 'General Knowledge',
+      questionText: 'What is the chemical symbol for water?',
+      choices: ['O2', 'H2O', 'CO2', 'NaCl'],
+      correctAnswer: 'H2O',
+      allowReview: true,
+      maxPlays: 0,
+    },
+    {
+      id: 'gk5',
+      section: 'General Knowledge',
+      questionText: 'Which gas do plants absorb from the atmosphere during photosynthesis?',
+      choices: ['Oxygen', 'Carbon Dioxide', 'Nitrogen', 'Hydrogen'],
+      correctAnswer: 'Carbon Dioxide',
+      allowReview: true,
+      maxPlays: 0,
+    },
+    {
+      id: 'gk6',
+      section: 'General Knowledge',
+      questionText: 'How many continents are there on Earth?',
+      choices: ['5', '6', '7', '8'],
+      correctAnswer: '7',
+      allowReview: true,
+      maxPlays: 0,
+    },
+    {
+      id: 'gk7',
+      section: 'General Knowledge',
+      questionText: 'Which is the largest mammal in the world?',
+      choices: ['African Elephant', 'Blue Whale', 'Giraffe', 'Whale Shark'],
+      correctAnswer: 'Blue Whale',
+      allowReview: true,
+      maxPlays: 0,
+    },
+    {
+      id: 'gk8',
+      section: 'General Knowledge',
+      questionText: 'Who was the first person to step on the moon?',
+      choices: ['Buzz Aldrin', 'Neil Armstrong', 'Yuri Gagarin', 'Michael Collins'],
+      correctAnswer: 'Neil Armstrong',
+      allowReview: true,
+      maxPlays: 0,
+    },
+    {
+      id: 'gk9',
+      section: 'General Knowledge',
+      questionText: 'Which country invented paper?',
+      choices: ['Egypt', 'China', 'Greece', 'India'],
+      correctAnswer: 'China',
+      allowReview: true,
+      maxPlays: 0,
+    },
+    {
+      id: 'gk10',
+      section: 'General Knowledge',
+      questionText: "In computing, what does 'CPU' stand for?",
+      choices: ['Central Processing Unit', 'Computer Power Unit', 'Central Power Unit', 'Control Processing Unit'],
+      correctAnswer: 'Central Processing Unit',
+      allowReview: true,
+      maxPlays: 0,
+    },
+];
+
 const questions: Question[] = [
+  ...generalKnowledgeQuestions,
   // Script and Vocabulary (~15 questions)
   {
     id: 'sv1',
@@ -160,6 +254,11 @@ const getQuestionsBySection = (section: ExamSection, count: number) => {
 
 export const sampleExamsForSeeding: Omit<Exam, 'id'>[] = [
   {
+    title: "Test Exam 01",
+    status: 'active',
+    questions: getQuestionsBySection('General Knowledge', 10),
+  },
+  {
     title: "JFT-Basic Full Practice Exam",
     status: 'active',
     questions: [
@@ -191,6 +290,7 @@ export const SECTIONS_ORDER: ExamSection[] = [
   'Conversation and Expression',
   'Listening Comprehension',
   'Reading Comprehension',
+  'General Knowledge',
 ];
 
 // This is a mock function, in a real app you would fetch this from a database

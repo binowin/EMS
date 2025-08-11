@@ -34,12 +34,6 @@ const questionFormSchema = z.object({
 
 type QuestionFormValues = z.infer<typeof questionFormSchema>;
 
-interface QuestionFormProps {
-  question?: Question;
-  trigger: React.ReactNode;
-  onSuccess?: () => void;
-}
-
 const defaultValues: QuestionFormValues = {
     questionText: '',
     section: 'Script and Vocabulary',
@@ -87,12 +81,16 @@ export default function QuestionForm({ question, trigger, onSuccess }: QuestionF
         correctAnswer: data.correctAnswer,
         allowReview: data.allowReview,
         maxPlays: data.maxPlays,
+        explanation: data.explanation || '',
+        audioUrl: data.audioUrl || '',
+        imageUrl: data.imageUrl || '',
       };
-
-      if (data.explanation) questionData.explanation = data.explanation;
-      if (data.audioUrl) questionData.audioUrl = data.audioUrl;
-      if (data.imageUrl) questionData.imageUrl = data.imageUrl;
       
+      // Clean up empty optional fields so they are not saved in Firestore
+      if (!questionData.explanation) delete (questionData as Partial<typeof questionData>).explanation;
+      if (!questionData.audioUrl) delete (questionData as Partial<typeof questionData>).audioUrl;
+      if (!questionData.imageUrl) delete (questionData as Partial<typeof questionData>).imageUrl;
+
       if (question) {
         const questionRef = doc(db, "questions", question.id);
         await setDoc(questionRef, questionData);

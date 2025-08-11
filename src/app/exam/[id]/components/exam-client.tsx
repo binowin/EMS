@@ -13,15 +13,9 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
 import { collection, addDoc, doc, getDoc } from 'firebase/firestore';
+import { SECTIONS_ORDER } from '@/lib/mock-data';
 
 const EXAM_DURATION = 60 * 60; // 60 minutes in seconds
-
-const SECTIONS_ORDER: ExamSection[] = [
-  'Script and Vocabulary',
-  'Conversation and Expression',
-  'Listening Comprehension',
-  'Reading Comprehension',
-];
 
 export default function ExamClient({ examId }: { examId: string }) {
   const { user } = useAuth();
@@ -43,7 +37,12 @@ export default function ExamClient({ examId }: { examId: string }) {
         const docRef = doc(db, 'exams', examId);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-          setExam({ id: docSnap.id, ...docSnap.data() } as Exam);
+          const examData = { id: docSnap.id, ...docSnap.data() } as Exam;
+          const questionsWithCorrectSectionOrder = SECTIONS_ORDER.flatMap(section => 
+              examData.questions.filter(q => q.section === section)
+          );
+          examData.questions = questionsWithCorrectSectionOrder;
+          setExam(examData);
         } else {
           setError('Exam not found.');
         }
@@ -59,25 +58,38 @@ export default function ExamClient({ examId }: { examId: string }) {
 
   const sections = useMemo(() => {
     if (!exam) return [];
-    return SECTIONS_ORDER.map(sectionName => ({
-      name: sectionName,
-      questions: exam.questions.filter(q => q.section === sectionName)
-    }));
+    
+    const sectionMap = new Map<ExamSection, Question[]>();
+    exam.questions.forEach(q => {
+        if(!sectionMap.has(q.section)) {
+            sectionMap.set(q.section, []);
+        }
+        sectionMap.get(q.section)!.push(q);
+    });
+
+    return SECTIONS_ORDER
+        .filter(sectionName => sectionMap.has(sectionName))
+        .map(sectionName => ({
+            name: sectionName,
+            questions: sectionMap.get(sectionName)!
+        }));
+
   }, [exam]);
 
   const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
 
   const currentSection = sections[currentSectionIndex];
-  const questionsInCurrentSection = currentSection?.questions;
-
+  
   const currentQuestionInSectionIndex = useMemo(() => {
-    if (!exam) return 0;
-    let cumulativeQuestions = 0;
-    for (let i = 0; i < currentSectionIndex; i++) {
-      cumulativeQuestions += sections[i].questions.length;
-    }
-    return currentQuestionIndex - cumulativeQuestions;
-  }, [currentQuestionIndex, currentSectionIndex, sections, exam]);
+    if (!exam || !currentSection) return 0;
+    
+    const questionsInCurrentSection = currentSection.questions;
+    const currentQuestion = exam.questions[currentQuestionIndex];
+
+    return questionsInCurrentSection.findIndex(q => q.id === currentQuestion.id);
+
+  }, [currentQuestionIndex, currentSection, exam]);
+
 
   const currentQuestion = exam?.questions[currentQuestionIndex];
 
@@ -188,7 +200,7 @@ export default function ExamClient({ examId }: { examId: string }) {
     );
   }
 
-  if (!exam || !currentQuestion) {
+  if (!exam || !currentQuestion || !currentSection) {
     return <div className="text-center">Exam data is not available.</div>;
   }
   

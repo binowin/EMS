@@ -8,7 +8,7 @@ export interface User {
   role: UserRole;
 }
 
-export type ExamSection = 'Script and Vocabulary' | 'Conversation and Expression' | 'Listening Comprehension' | 'Reading Comprehension';
+export type ExamSection = 'Script and Vocabulary' | 'Conversation and Expression' | 'Listening Comprehension' | 'Reading Comprehension' | 'General Knowledge';
 
 export interface Question {
   id: string;

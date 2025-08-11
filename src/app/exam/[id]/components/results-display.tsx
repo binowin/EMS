@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { CheckCircle, XCircle, Award, Target } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { SECTIONS_ORDER } from '@/lib/mock-data';
 
 interface ResultsDisplayProps {
   exam: Exam;
@@ -13,12 +14,6 @@ interface ResultsDisplayProps {
 }
 
 const PASSING_SCORE = 200;
-const SECTIONS_ORDER: ExamSection[] = [
-  'Script and Vocabulary',
-  'Conversation and Expression',
-  'Listening Comprehension',
-  'Reading Comprehension',
-];
 
 export default function ResultsDisplay({ exam, answers }: ResultsDisplayProps) {
   const correctAnswers = answers.filter(answer => {
@@ -35,6 +30,8 @@ export default function ResultsDisplay({ exam, answers }: ResultsDisplayProps) {
 
   const sectionScores = SECTIONS_ORDER.reduce((acc, sectionName) => {
     const sectionQuestions = exam.questions.filter(q => q.section === sectionName);
+    if(sectionQuestions.length === 0) return acc;
+
     const correctSectionAnswers = answers.filter(answer => {
         const question = sectionQuestions.find(q => q.id === answer.questionId);
         return question && question.correctAnswer === answer.selectedAnswer;
@@ -86,8 +83,7 @@ export default function ResultsDisplay({ exam, answers }: ResultsDisplayProps) {
         <div>
           <h3 className="text-xl font-semibold mb-4 text-center">Section Breakdown</h3>
           <div className="space-y-4">
-            {SECTIONS_ORDER.map(sectionName => {
-              const score = sectionScores[sectionName];
+            {Object.entries(sectionScores).map(([sectionName, score]) => {
               if (!score || score.total === 0) return null;
               return (
                 <div key={sectionName}>
