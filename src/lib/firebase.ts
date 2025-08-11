@@ -9,7 +9,7 @@ const firebaseConfig = {
   projectId: "lakyota-education",
   storageBucket: "lakyota-education.firebasestorage.app",
   messagingSenderId: "393617873156",
-  appId: "1:393617873156:web:b1ae7c8041762865a39851"
+  appId: "1:393617873156:web:8079c0e8da5f2daea39851"
 };
 
 // Initialize Firebase
