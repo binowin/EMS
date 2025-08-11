@@ -7,7 +7,7 @@ import { Exam } from "@/lib/types";
 import { MoreHorizontal, PlusCircle, Archive, FileUp, Trash2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { useState, useEffect, useCallback } from "react";
-import { collection, query, onSnapshot, doc, updateDoc, deleteDoc, getDocs, addDoc, getCountFromServer } from "firebase/firestore";
+import { collection, query, onSnapshot, doc, updateDoc, deleteDoc, getCountFromServer, writeBatch } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
 import ExamForm from "./components/exam-form";
@@ -21,8 +21,9 @@ export default function ExamsPage() {
   const { toast } = useToast();
 
   const fetchExams = useCallback(() => {
+    // This function is defined to be used as a callback on success operations.
     const q = query(collection(db, "exams"));
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+    return onSnapshot(q, (querySnapshot) => {
       const examsData: Exam[] = querySnapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
@@ -36,40 +37,50 @@ export default function ExamsPage() {
             variant: "destructive",
             title: "Error",
             description: "Failed to fetch exams from the database."
-        })
+        });
     });
-    return unsubscribe;
   }, [toast]);
 
   useEffect(() => {
-    const seedAndFetchExams = async () => {
-        setLoading(true);
-        try {
-            const examsCollection = collection(db, "exams");
-            const snapshot = await getCountFromServer(examsCollection);
-            if (snapshot.data().count === 0) {
-                toast({ title: "No exams found.", description: "Seeding sample exams..." });
-                for (const exam of sampleExamsForSeeding) {
-                    await addDoc(examsCollection, exam);
-                }
-                toast({ title: "Sample exams added successfully!" });
-            }
-        } catch (error) {
-            console.error("Error seeding exams: ", error);
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Failed to seed sample exams.",
-            });
-        }
+    setLoading(true);
+    let unsubscribe: () => void;
+
+    const seedAndFetch = async () => {
+      try {
+        const examsCollection = collection(db, "exams");
+        const snapshot = await getCountFromServer(examsCollection);
         
-        const unsubscribe = fetchExams();
-        return () => unsubscribe();
+        if (snapshot.data().count === 0) {
+            toast({ title: "No exams found.", description: "Seeding sample exams..." });
+            const batch = writeBatch(db);
+            sampleExamsForSeeding.forEach((exam) => {
+                const docRef = doc(collection(db, "exams"));
+                batch.set(docRef, exam);
+            });
+            await batch.commit();
+            toast({ title: "Sample exams added successfully!" });
+        }
+      } catch (error) {
+        console.error("Error seeding exams: ", error);
+        toast({
+            variant: "destructive",
+            title: "Error seeding data",
+            description: "Could not seed sample exams.",
+        });
+      } finally {
+        // After attempting to seed, fetch the exams.
+        unsubscribe = fetchExams();
+      }
     };
 
-    seedAndFetchExams();
+    seedAndFetch();
 
-  }, [fetchExams, toast]);
+    return () => {
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
+  }, [toast, fetchExams]);
 
   const handleToggleArchive = async (exam: Exam) => {
     const newStatus = exam.status === 'active' ? 'archived' : 'active';
@@ -134,6 +145,7 @@ export default function ExamsPage() {
         <CardContent>
            {loading ? (
              <div className="space-y-4">
+                <Skeleton className="h-16 w-full" />
                 <Skeleton className="h-16 w-full" />
                 <Skeleton className="h-16 w-full" />
               </div>

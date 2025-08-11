@@ -162,6 +162,11 @@ export const mockExam: Exam = {
 
 export const sampleExamsForSeeding: Omit<Exam, 'id'>[] = [
   {
+    title: "Full JFT-Basic Practice Exam",
+    status: 'active',
+    questions: questions,
+  },
+  {
     title: "JFT-Basic Sample - Section A",
     status: 'active',
     questions: questions.slice(0, 15),
@@ -171,11 +176,6 @@ export const sampleExamsForSeeding: Omit<Exam, 'id'>[] = [
     status: 'archived',
     questions: questions.slice(15, 30),
   },
-  {
-    title: "Full JFT-Basic Practice Exam",
-    status: 'active',
-    questions: questions.slice(0, 60),
-  }
 ];
 
 export const SECTIONS_ORDER: ExamSection[] = [
