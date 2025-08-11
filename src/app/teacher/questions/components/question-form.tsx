@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type { Question } from '@/lib/types';
 import { SECTIONS_ORDER } from '@/lib/mock-data';
 import { Loader2, Trash2 } from 'lucide-react';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { addDoc, collection, doc, setDoc } from 'firebase/firestore';
@@ -80,15 +80,18 @@ export default function QuestionForm({ question, trigger, onSuccess }: QuestionF
   async function onSubmit(data: QuestionFormValues) {
     setIsLoading(true);
     try {
-      const questionData = {
-        ...data,
+      const questionData: Omit<Question, 'id'> = {
+        questionText: data.questionText,
+        section: data.section,
         choices: data.choices.map(c => c.value),
+        correctAnswer: data.correctAnswer,
+        allowReview: data.allowReview,
+        maxPlays: data.maxPlays,
       };
 
-      // Remove empty optional fields before saving
-      if (!questionData.explanation) delete (questionData as Partial<typeof questionData>).explanation;
-      if (!questionData.audioUrl) delete (questionData as Partial<typeof questionData>).audioUrl;
-      if (!questionData.imageUrl) delete (questionData as Partial<typeof questionData>).imageUrl;
+      if (data.explanation) questionData.explanation = data.explanation;
+      if (data.audioUrl) questionData.audioUrl = data.audioUrl;
+      if (data.imageUrl) questionData.imageUrl = data.imageUrl;
       
       if (question) {
         const questionRef = doc(db, "questions", question.id);
