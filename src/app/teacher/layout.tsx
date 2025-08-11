@@ -1,9 +1,10 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
-import { BarChart2, FileText, Home, Settings, Wand2 } from "lucide-react";
+import { BarChart2, FileText, Home, Settings, Wand2, BookCopy } from "lucide-react";
 import { ReactNode } from "react";
 
 export default function TeacherLayout({ children }: { children: ReactNode }) {
@@ -33,7 +34,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
              <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname.startsWith("/teacher/exams")}>
                 <Link href="/teacher/exams">
-                  <FileText />
+                  <BookCopy />
                   <span>Exams</span>
                 </Link>
               </SidebarMenuButton>
