@@ -5,6 +5,7 @@ import { getAuth } from "firebase/auth";
 // https://firebase.google.com/docs/web/setup#available-libraries
 
 // Your web app's Firebase configuration
+// PASTE THE CONFIGURATION YOU COPIED FROM THE FIREBASE CONSOLE HERE
 const firebaseConfig = {
   "apiKey": "AIzaSyBVljtWasgOSzwp2_c7wndwwOCDP7Wd328",
   "authDomain": "lakyota-education.firebaseapp.com",
@@ -13,6 +14,7 @@ const firebaseConfig = {
   "messagingSenderId": "393617873156",
   "appId": "1:393617873156:web:b1ae7c8041762865a39851"
 };
+
 
 // Initialize Firebase
 let app;
