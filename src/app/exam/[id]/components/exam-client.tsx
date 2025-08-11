@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
@@ -81,7 +82,7 @@ export default function ExamClient({ exam }: { exam: Exam }) {
   };
   
   const finishExam = useCallback(async () => {
-    if (isSubmitting) return;
+    if (isSubmitting || examFinished) return;
     setIsSubmitting(true);
 
     const correctAnswers = answers.filter(answer => {
@@ -113,7 +114,7 @@ export default function ExamClient({ exam }: { exam: Exam }) {
 
     setExamFinished(true);
     setIsSubmitting(false);
-  }, [answers, exam, user, isSubmitting]);
+  }, [answers, exam, user, isSubmitting, examFinished]);
 
   const goToNextQuestion = () => {
     if (currentQuestionIndex < exam.questions.length - 1) {
