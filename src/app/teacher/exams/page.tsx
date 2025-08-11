@@ -7,7 +7,7 @@ import { Exam } from "@/lib/types";
 import { MoreHorizontal, PlusCircle, Archive, FileUp, Trash2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { useState, useEffect, useCallback } from "react";
-import { collection, query, onSnapshot, doc, updateDoc, deleteDoc, getCountFromServer, writeBatch } from "firebase/firestore";
+import { collection, query, onSnapshot, doc, updateDoc, deleteDoc, getDocs, writeBatch } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
 import ExamForm from "./components/exam-form";
@@ -28,20 +28,16 @@ export default function ExamsPage() {
 
   useEffect(() => {
     if (!user) {
-        // Wait for user to be authenticated
         setLoading(false);
         return;
     }
-    
     setLoading(true);
     
     const examsCollection = collection(db, "exams");
-    
-    const seedAndFetch = async () => {
-        try {
-            const snapshot = await getCountFromServer(examsCollection);
-            
-            if (snapshot.data().count === 0) {
+
+    const unsubscribe = onSnapshot(query(examsCollection), async (snapshot) => {
+        if (snapshot.empty) {
+            try {
                 toast({ title: "No exams found.", description: "Seeding sample exams..." });
                 const batch = writeBatch(db);
                 sampleExamsForSeeding.forEach((exam) => {
@@ -50,49 +46,35 @@ export default function ExamsPage() {
                 });
                 await batch.commit();
                 toast({ title: "Sample exams added successfully!" });
+                // The onSnapshot listener will automatically pick up the newly seeded data.
+            } catch (error) {
+                 console.error("Error seeding exams: ", error);
+                 toast({
+                    variant: "destructive",
+                    title: "Error seeding data",
+                    description: "Could not seed sample exams. Check Firestore permissions.",
+                });
+                setLoading(false);
             }
-        } catch (error) {
-            console.error("Error seeding exams: ", error);
-            toast({
-                variant: "destructive",
-                title: "Error seeding data",
-                description: "Could not seed sample exams. Check Firestore permissions.",
-            });
-        }
-
-        const q = query(examsCollection);
-        const unsubscribe = onSnapshot(q, (querySnapshot) => {
-            const examsData: Exam[] = querySnapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
+        } else {
+            const examsData: Exam[] = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
             } as Exam));
             setExams(examsData);
             setLoading(false);
-        }, (error) => {
-            console.error("Error fetching exams:", error);
-            setLoading(false);
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Failed to fetch exams from the database."
-            });
-        });
-
-        return unsubscribe;
-    };
-
-    let unsubscribe: (() => void) | undefined;
-    seedAndFetch().then(unsub => {
-        if (unsub) {
-            unsubscribe = unsub;
         }
+    }, (error) => {
+        console.error("Error fetching exams:", error);
+        setLoading(false);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Failed to fetch exams from the database."
+        });
     });
 
-    return () => {
-      if (unsubscribe) {
-        unsubscribe();
-      }
-    };
+    return () => unsubscribe();
   }, [user, toast]);
 
   const handleToggleArchive = async (exam: Exam) => {
@@ -229,3 +211,5 @@ export default function ExamsPage() {
     </div>
   );
 }
+
+    

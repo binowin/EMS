@@ -1,3 +1,4 @@
+
 import type { Exam, Question, ExamSection } from './types';
 
 const questions: Question[] = [
@@ -162,19 +163,19 @@ export const mockExam: Exam = {
 
 export const sampleExamsForSeeding: Omit<Exam, 'id'>[] = [
   {
-    title: "Full JFT-Basic Practice Exam",
+    title: "JFT-Basic Practice Exam (Active)",
     status: 'active',
-    questions: questions,
+    questions: questions.slice(0, 5), // A smaller set of questions
   },
   {
-    title: "JFT-Basic Sample - Section A",
-    status: 'active',
-    questions: questions.slice(0, 15),
-  },
-  {
-    title: "JFT-Basic Sample - Section B (Archived)",
+    title: "JFT-Basic Vocabulary Review (Archived)",
     status: 'archived',
-    questions: questions.slice(15, 30),
+    questions: questions.filter(q => q.section === 'Script and Vocabulary').slice(0, 5),
+  },
+  {
+    title: "JFT-Basic Listening Practice (Active)",
+    status: 'active',
+    questions: questions.filter(q => q.section === 'Listening Comprehension').slice(0, 5),
   },
 ];
 
@@ -191,3 +192,5 @@ export const getExamById = (id: string): Exam | undefined => {
   }
   return undefined;
 };
+
+    
