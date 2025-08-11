@@ -38,6 +38,16 @@ export default function ExamForm({ exam, trigger, onSuccess }: ExamFormProps) {
   const [isLoading, setIsLoading] = React.useState(false);
   const [allQuestions, setAllQuestions] = useState<Question[]>([]);
 
+  const form = useForm<ExamFormValues>({
+    resolver: zodResolver(examFormSchema),
+    defaultValues: {
+      title: '',
+      status: 'archived',
+      questionIds: [],
+    },
+    reValidateMode: "onChange",
+  });
+
   useEffect(() => {
     async function fetchQuestions() {
       if (!isOpen) return;
@@ -62,22 +72,22 @@ export default function ExamForm({ exam, trigger, onSuccess }: ExamFormProps) {
     }
     fetchQuestions();
   }, [isOpen, toast]);
-
-  const defaultValues: ExamFormValues = {
-    title: exam?.title || '',
-    status: exam?.status || 'archived',
-    questionIds: exam?.questions.map(q => q.id) || [],
-  };
-
-  const form = useForm<ExamFormValues>({
-    resolver: zodResolver(examFormSchema),
-    defaultValues,
-    reValidateMode: "onChange",
-  });
   
   useEffect(() => {
-      form.reset(defaultValues)
-  }, [exam, form, isOpen])
+    if (isOpen && exam) {
+      form.reset({
+        title: exam.title,
+        status: exam.status,
+        questionIds: exam.questions.map(q => q.id),
+      });
+    } else if (isOpen) {
+       form.reset({
+          title: '',
+          status: 'archived',
+          questionIds: [],
+        });
+    }
+  }, [exam, form, isOpen]);
 
   async function onSubmit(data: ExamFormValues) {
     setIsLoading(true);
@@ -194,7 +204,7 @@ export default function ExamForm({ exam, trigger, onSuccess }: ExamFormProps) {
                                                 checked={field.value?.includes(question.id)}
                                                 onCheckedChange={(checked) => {
                                                 return checked
-                                                    ? field.onChange([...field.value, question.id])
+                                                    ? field.onChange([...(field.value || []), question.id])
                                                     : field.onChange(
                                                         field.value?.filter(
                                                         (value) => value !== question.id

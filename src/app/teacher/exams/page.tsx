@@ -7,7 +7,7 @@ import { Exam } from "@/lib/types";
 import { MoreHorizontal, PlusCircle, Archive, FileUp, Trash2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { useState, useEffect, useCallback } from "react";
-import { collection, query, onSnapshot, doc, updateDoc, deleteDoc, getDocs, addDoc } from "firebase/firestore";
+import { collection, query, onSnapshot, doc, updateDoc, deleteDoc, getDocs, addDoc, getCountFromServer } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
 import ExamForm from "./components/exam-form";
@@ -19,27 +19,6 @@ export default function ExamsPage() {
   const [exams, setExams] = useState<Exam[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
-
-  const seedExams = useCallback(async () => {
-    try {
-      const examsCollection = collection(db, "exams");
-      const snapshot = await getDocs(examsCollection);
-      if (snapshot.empty) {
-        toast({ title: "No exams found.", description: "Seeding sample exams..." });
-        for (const exam of sampleExamsForSeeding) {
-          await addDoc(examsCollection, exam);
-        }
-        toast({ title: "Sample exams added successfully!" });
-      }
-    } catch (error) {
-      console.error("Error seeding exams: ", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to seed sample exams.",
-      });
-    }
-  }, [toast]);
 
   const fetchExams = useCallback(() => {
     const q = query(collection(db, "exams"));
@@ -63,14 +42,34 @@ export default function ExamsPage() {
   }, [toast]);
 
   useEffect(() => {
-    async function initialize() {
+    const seedAndFetchExams = async () => {
         setLoading(true);
-        await seedExams();
+        try {
+            const examsCollection = collection(db, "exams");
+            const snapshot = await getCountFromServer(examsCollection);
+            if (snapshot.data().count === 0) {
+                toast({ title: "No exams found.", description: "Seeding sample exams..." });
+                for (const exam of sampleExamsForSeeding) {
+                    await addDoc(examsCollection, exam);
+                }
+                toast({ title: "Sample exams added successfully!" });
+            }
+        } catch (error) {
+            console.error("Error seeding exams: ", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to seed sample exams.",
+            });
+        }
+        
         const unsubscribe = fetchExams();
         return () => unsubscribe();
-    }
-    initialize();
-  }, [seedExams, fetchExams]);
+    };
+
+    seedAndFetchExams();
+
+  }, [fetchExams, toast]);
 
   const handleToggleArchive = async (exam: Exam) => {
     const newStatus = exam.status === 'active' ? 'archived' : 'active';
