@@ -95,7 +95,6 @@ const generalKnowledgeQuestions: Question[] = [
 ];
 
 const questions: Question[] = [
-  ...generalKnowledgeQuestions,
   // Script and Vocabulary (~15 questions)
   {
     id: 'sv1',
@@ -246,6 +245,7 @@ const questions: Question[] = [
   { id: 'rc13', section: 'Reading Comprehension', questionText: '趣味は写真を撮ることです。休みの日は、カメラを持って、きれいな景色を探しに行きます。質問：この人の趣味は何ですか。', choices: ['写真を撮ること', '絵を描くこと', '本を読むこと', '音楽を聴くこと'], correctAnswer: '写真を撮ること', allowReview: true, maxPlays: 0, },
   { id: 'rc14', section: 'Reading Comprehension', questionText: 'この映画は、面白いですが、少し長いです。3時間ぐらいあります。質問：この映画はどうですか。', choices: ['面白くて、長い', 'つまらなくて、短い', '面白くて、短い', 'つまらなくて、長い'], correctAnswer: '面白くて、長い', allowReview: true, maxPlays: 0, },
   { id: 'rc15', section: 'Reading Comprehension', questionText: 'パーティーの食べ物は、ピザと寿司とサラダがあります。飲み物は、ジュースとお茶があります。質問：パーティーにない食べ物は何ですか。', choices: ['カレーライス', 'ピザ', '寿司', 'サラダ'], correctAnswer: 'カレーライス', allowReview: true, maxPlays: 0, },
+  ...generalKnowledgeQuestions
 ];
 
 const getQuestionsBySection = (section: ExamSection, count: number) => {
@@ -302,3 +302,5 @@ export const getExamById = (id: string): Exam | undefined => {
   }
   return undefined;
 };
+
+    
