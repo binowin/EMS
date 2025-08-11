@@ -35,6 +35,17 @@ export interface Answer {
   selectedAnswer: string;
 }
 
+export interface ExamResult {
+  id?: string; // Firestore document ID
+  studentId: string;
+  studentName: string;
+  examId: string;
+  examTitle: string;
+  score: number;
+  passed: boolean;
+  date: number; // timestamp
+}
+
 export interface StudentExamSession {
   sessionId: string;
   userId: string;

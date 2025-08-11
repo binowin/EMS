@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import type { Exam, Question, Answer, ExamSection } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,9 @@ import { AlertTriangle, Clock, ArrowLeft, ArrowRight } from 'lucide-react';
 import QuestionDisplay from './question-display';
 import ResultsDisplay from './results-display';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { useAuth } from '@/hooks/use-auth';
+import { db } from '@/lib/firebase';
+import { collection, addDoc } from 'firebase/firestore';
 
 const EXAM_DURATION = 60 * 60; // 60 minutes in seconds
 
@@ -20,10 +23,12 @@ const SECTIONS_ORDER: ExamSection[] = [
 ];
 
 export default function ExamClient({ exam }: { exam: Exam }) {
+  const { user } = useAuth();
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [timeLeft, setTimeLeft] = useState(EXAM_DURATION);
   const [examFinished, setExamFinished] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const sections = useMemo(() => {
     return SECTIONS_ORDER.map(sectionName => ({
@@ -47,7 +52,7 @@ export default function ExamClient({ exam }: { exam: Exam }) {
   const currentQuestion = exam.questions[currentQuestionIndex];
 
   useEffect(() => {
-    if (examFinished) return;
+    if (examFinished || isSubmitting) return;
 
     const timer = setInterval(() => {
       setTimeLeft(prevTime => {
@@ -61,7 +66,7 @@ export default function ExamClient({ exam }: { exam: Exam }) {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [examFinished]);
+  }, [examFinished, isSubmitting]);
 
   const handleAnswer = (questionId: string, selectedAnswer: string) => {
     setAnswers(prev => {
@@ -75,9 +80,40 @@ export default function ExamClient({ exam }: { exam: Exam }) {
     });
   };
   
-  const finishExam = () => {
+  const finishExam = useCallback(async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
+    const correctAnswers = answers.filter(answer => {
+      const question = exam.questions.find(q => q.id === answer.questionId);
+      return question && question.correctAnswer === answer.selectedAnswer;
+    }).length;
+    
+    const totalQuestions = exam.questions.length;
+    const percentageCorrect = totalQuestions > 0 ? (correctAnswers / totalQuestions) : 0;
+    const scaledScore = Math.round(10 + (percentageCorrect * 240));
+    const passed = scaledScore >= 200;
+
+    if (user) {
+      try {
+        await addDoc(collection(db, "results"), {
+          studentId: user.uid,
+          studentName: user.name || "Anonymous",
+          examId: exam.id,
+          examTitle: exam.title,
+          score: scaledScore,
+          passed: passed,
+          date: Date.now(),
+        });
+      } catch (error) {
+        console.error("Error saving results: ", error);
+        // Optionally show an error to the user
+      }
+    }
+
     setExamFinished(true);
-  };
+    setIsSubmitting(false);
+  }, [answers, exam, user, isSubmitting]);
 
   const goToNextQuestion = () => {
     if (currentQuestionIndex < exam.questions.length - 1) {
@@ -153,7 +189,9 @@ export default function ExamClient({ exam }: { exam: Exam }) {
              {currentQuestionIndex === exam.questions.length - 1 ? (
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button size="lg" className="bg-accent hover:bg-accent/90">Finish Exam</Button>
+                    <Button size="lg" className="bg-accent hover:bg-accent/90" disabled={isSubmitting}>
+                      {isSubmitting ? 'Submitting...' : 'Finish Exam'}
+                    </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
@@ -164,8 +202,8 @@ export default function ExamClient({ exam }: { exam: Exam }) {
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={finishExam} className="bg-accent hover:bg-accent/90">
-                        Yes, finish exam
+                      <AlertDialogAction onClick={finishExam} className="bg-accent hover:bg-accent/90" disabled={isSubmitting}>
+                         {isSubmitting ? 'Submitting...' : 'Yes, finish exam'}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>

@@ -1,18 +1,38 @@
+"use client";
+
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import ResultsTable from "./components/results-table";
-import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
 import ExportButton from "./components/export-button";
-
-// Mock data, in a real app this would be fetched from Firestore
-const mockResults = [
-  { id: "res1", studentName: "Taro Student", studentId: "student123", examTitle: "Practice Exam", score: 225, passed: true, date: new Date("2023-10-26T10:00:00Z")},
-  { id: "res2", studentName: "Hana Learner", studentId: "student456", examTitle: "Practice Exam", score: 195, passed: false, date: new Date("2023-10-26T11:30:00Z")},
-  { id: "res3", studentName: "Kenji Study", studentId: "student789", examTitle: "Practice Exam", score: 250, passed: true, date: new Date("2023-10-27T09:00:00Z")},
-];
-
+import { db } from '@/lib/firebase';
+import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import type { ExamResult } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ResultsPage() {
+  const [results, setResults] = useState<ExamResult[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchResults() {
+      try {
+        const q = query(collection(db, "results"), orderBy("date", "desc"));
+        const querySnapshot = await getDocs(q);
+        const resultsData: ExamResult[] = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        } as ExamResult));
+        setResults(resultsData);
+      } catch (error) {
+        console.error("Error fetching results: ", error);
+        // Handle error, maybe show a toast
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchResults();
+  }, []);
 
   return (
     <div>
@@ -21,12 +41,20 @@ export default function ResultsPage() {
             <h1 className="text-3xl font-bold font-headline">Student Results</h1>
             <p className="text-muted-foreground">Review and export student exam performance.</p>
         </div>
-        <ExportButton data={mockResults} />
+        <ExportButton data={results.map(r => ({ ...r, date: new Date(r.date).toISOString() }))} />
       </div>
       
       <Card>
         <CardContent className="pt-6">
-            <ResultsTable data={mockResults} />
+            {loading ? (
+                <div className="space-y-4">
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                </div>
+            ) : (
+                <ResultsTable data={results} />
+            )}
         </CardContent>
       </Card>
     </div>
