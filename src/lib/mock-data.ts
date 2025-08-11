@@ -1,4 +1,4 @@
-import type { Exam, Question } from './types';
+import type { Exam, Question, ExamSection } from './types';
 
 const questions: Question[] = [
   // Script and Vocabulary (~15 questions)
@@ -91,7 +91,7 @@ const questions: Question[] = [
     questionText: 'Listen to the announcement. Where should you go?',
     choices: ['Gate 5', 'Gate 15', 'Gate 50', 'Gate 55'],
     correctAnswer: 'Gate 15',
-    audioUrl: '/audio/sample-1.mp3',
+    audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3',
     allowReview: false,
     maxPlays: 2,
   },
@@ -101,23 +101,23 @@ const questions: Question[] = [
     questionText: 'Listen to the conversation. What time will they meet?',
     choices: ['3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM'],
     correctAnswer: '3:30 PM',
-    audioUrl: '/audio/sample-2.mp3',
+    audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3',
     allowReview: false,
     maxPlays: 2,
   },
-  { id: 'lc3', section: 'Listening Comprehension', questionText: 'What did the woman order?', choices: ['Coffee', 'Tea', 'Juice', 'Water'], correctAnswer: 'Tea', audioUrl: '/audio/sample-1.mp3', allowReview: false, maxPlays: 2, },
-  { id: 'lc4', section: 'Listening Comprehension', questionText: 'When is the party?', choices: ['Friday', 'Saturday', 'Sunday', 'Monday'], correctAnswer: 'Saturday', audioUrl: '/audio/sample-2.mp3', allowReview: false, maxPlays: 2, },
-  { id: 'lc5', section: 'Listening Comprehension', questionText: 'Where did the man go on vacation?', choices: ['Mountain', 'Beach', 'City', 'Countryside'], correctAnswer: 'Beach', audioUrl: '/audio/sample-1.mp3', allowReview: false, maxPlays: 2, },
-  { id: 'lc6', section: 'Listening Comprehension', questionText: 'What is the man looking for?', choices: ['His keys', 'His wallet', 'His phone', 'His glasses'], correctAnswer: 'His phone', audioUrl: '/audio/sample-2.mp3', allowReview: false, maxPlays: 2, },
-  { id: 'lc7', section: 'Listening Comprehension', questionText: 'What does the woman want to buy?', choices: ['A red dress', 'A blue skirt', 'A white shirt', 'A black coat'], correctAnswer: 'A red dress', audioUrl: '/audio/sample-1.mp3', allowReview: false, maxPlays: 2, },
-  { id: 'lc8', section: 'Listening Comprehension', questionText: 'What is the weather like?', choices: ['Sunny', 'Rainy', 'Cloudy', 'Snowy'], correctAnswer: 'Rainy', audioUrl: '/audio/sample-2.mp3', allowReview: false, maxPlays: 2, },
-  { id: 'lc9', section: 'Listening Comprehension', questionText: 'What is the problem?', choices: ['The train is late.', 'The train is crowded.', 'The train is canceled.', 'The train is on the wrong platform.'], correctAnswer: 'The train is late.', audioUrl: '/audio/sample-1.mp3', allowReview: false, maxPlays: 2, },
-  { id: 'lc10', section: 'Listening Comprehension', questionText: 'What is the man\'s job?', choices: ['Doctor', 'Teacher', 'Police officer', 'Chef'], correctAnswer: 'Teacher', audioUrl: '/audio/sample-2.mp3', allowReview: false, maxPlays: 2, },
-  { id: 'lc11', section: 'Listening Comprehension', questionText: 'How much is the ticket?', choices: ['1000 yen', '1500 yen', '2000 yen', '2500 yen'], correctAnswer: '1500 yen', audioUrl: '/audio/sample-1.mp3', allowReview: false, maxPlays: 2, },
-  { id: 'lc12', section: 'Listening Comprehension', questionText: 'What is the woman\'s hobby?', choices: ['Reading', 'Cooking', 'Gardening', 'Singing'], correctAnswer: 'Gardening', audioUrl: '/audio/sample-2.mp3', allowReview: false, maxPlays: 2, },
-  { id: 'lc13', section: 'Listening Comprehension', questionText: 'When is the library closed?', choices: ['Monday', 'Tuesday', 'Wednesday', 'Sunday'], correctAnswer: 'Monday', audioUrl: '/audio/sample-1.mp3', allowReview: false, maxPlays: 2, },
-  { id: 'lc14', section: 'Listening Comprehension', questionText: 'What did the man eat for breakfast?', choices: ['Toast and coffee', 'Rice and miso soup', 'Pancakes', 'Cereal'], correctAnswer: 'Toast and coffee', audioUrl: '/audio/sample-2.mp3', allowReview: false, maxPlays: 2, },
-  { id: 'lc15', section: 'Listening Comprehension', questionText: 'Where are they going?', choices: ['To the park', 'To the museum', 'To the cinema', 'To the department store'], correctAnswer: 'To the museum', audioUrl: '/audio/sample-1.mp3', allowReview: false, maxPlays: 2, },
+  { id: 'lc3', section: 'Listening Comprehension', questionText: 'What did the woman order?', choices: ['Coffee', 'Tea', 'Juice', 'Water'], correctAnswer: 'Tea', audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3', allowReview: false, maxPlays: 2, },
+  { id: 'lc4', section: 'Listening Comprehension', questionText: 'When is the party?', choices: ['Friday', 'Saturday', 'Sunday', 'Monday'], correctAnswer: 'Saturday', audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3', allowReview: false, maxPlays: 2, },
+  { id: 'lc5', section: 'Listening Comprehension', questionText: 'Where did the man go on vacation?', choices: ['Mountain', 'Beach', 'City', 'Countryside'], correctAnswer: 'Beach', audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3', allowReview: false, maxPlays: 2, },
+  { id: 'lc6', section: 'Listening Comprehension', questionText: 'What is the man looking for?', choices: ['His keys', 'His wallet', 'His phone', 'His glasses'], correctAnswer: 'His phone', audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3', allowReview: false, maxPlays: 2, },
+  { id: 'lc7', section: 'Listening Comprehension', questionText: 'What does the woman want to buy?', choices: ['A red dress', 'A blue skirt', 'A white shirt', 'A black coat'], correctAnswer: 'A red dress', audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3', allowReview: false, maxPlays: 2, },
+  { id: 'lc8', section: 'Listening Comprehension', questionText: 'What is the weather like?', choices: ['Sunny', 'Rainy', 'Cloudy', 'Snowy'], correctAnswer: 'Rainy', audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3', allowReview: false, maxPlays: 2, },
+  { id: 'lc9', section: 'Listening Comprehension', questionText: 'What is the problem?', choices: ['The train is late.', 'The train is crowded.', 'The train is canceled.', 'The train is on the wrong platform.'], correctAnswer: 'The train is late.', audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3', allowReview: false, maxPlays: 2, },
+  { id: 'lc10', section: 'Listening Comprehension', questionText: 'What is the man\'s job?', choices: ['Doctor', 'Teacher', 'Police officer', 'Chef'], correctAnswer: 'Teacher', audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3', allowReview: false, maxPlays: 2, },
+  { id: 'lc11', section: 'Listening Comprehension', questionText: 'How much is the ticket?', choices: ['1000 yen', '1500 yen', '2000 yen', '2500 yen'], correctAnswer: '1500 yen', audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3', allowReview: false, maxPlays: 2, },
+  { id: 'lc12', section: 'Listening Comprehension', questionText: 'What is the woman\'s hobby?', choices: ['Reading', 'Cooking', 'Gardening', 'Singing'], correctAnswer: 'Gardening', audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3', allowReview: false, maxPlays: 2, },
+  { id: 'lc13', section: 'Listening Comprehension', questionText: 'When is the library closed?', choices: ['Monday', 'Tuesday', 'Wednesday', 'Sunday'], correctAnswer: 'Monday', audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3', allowReview: false, maxPlays: 2, },
+  { id: 'lc14', section: 'Listening Comprehension', questionText: 'What did the man eat for breakfast?', choices: ['Toast and coffee', 'Rice and miso soup', 'Pancakes', 'Cereal'], correctAnswer: 'Toast and coffee', audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3', allowReview: false, maxPlays: 2, },
+  { id: 'lc15', section: 'Listening Comprehension', questionText: 'Where are they going?', choices: ['To the park', 'To the museum', 'To the cinema', 'To the department store'], correctAnswer: 'To the museum', audioUrl: 'https://storage.googleapis.com/stately-temp-files/1-1-he-would-not-take-any-money.mp3', allowReview: false, maxPlays: 2, },
 
   // Reading Comprehension (~15 questions)
   {
@@ -159,6 +159,13 @@ export const mockExam: Exam = {
   status: 'active',
   questions: questions,
 };
+
+export const SECTIONS_ORDER: ExamSection[] = [
+  'Script and Vocabulary',
+  'Conversation and Expression',
+  'Listening Comprehension',
+  'Reading Comprehension',
+];
 
 export const getExamById = (id: string): Exam | undefined => {
   if (id === mockExam.id) {
