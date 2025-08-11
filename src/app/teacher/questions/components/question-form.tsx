@@ -10,18 +10,24 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { Question } from '@/lib/types';
-import { SECTIONS_ORDER } from '@/lib/mock-data'; // This should be a shared config
-import { Trash2 } from 'lucide-react';
+import { SECTIONS_ORDER } from '@/lib/mock-data';
+import { Loader2, Trash2 } from 'lucide-react';
 import React from 'react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useToast } from '@/hooks/use-toast';
+import { addDoc, collection, doc, setDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 const questionFormSchema = z.object({
   questionText: z.string().min(10, 'Question text must be at least 10 characters.'),
-  section: z.enum(['Script and Vocabulary', 'Conversation and Expression', 'Listening Comprehension', 'Reading Comprehension']),
+  section: z.enum(SECTIONS_ORDER),
   choices: z.array(z.object({ value: z.string().min(1, 'Choice cannot be empty.') })).min(2, 'Must have at least 2 choices.'),
   correctAnswer: z.string().min(1, 'Please set a correct answer.'),
   explanation: z.string().optional(),
   audioUrl: z.string().url().optional().or(z.literal('')),
   imageUrl: z.string().url().optional().or(z.literal('')),
+  allowReview: z.boolean().default(true),
+  maxPlays: z.number().min(0).default(0),
 });
 
 type QuestionFormValues = z.infer<typeof questionFormSchema>;
@@ -33,8 +39,10 @@ interface QuestionFormProps {
 
 export default function QuestionForm({ question, trigger }: QuestionFormProps) {
   const [isOpen, setIsOpen] = React.useState(false);
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = React.useState(false);
 
-  const defaultValues: Partial<QuestionFormValues> = question
+  const defaultValues: QuestionFormValues = question
     ? {
         ...question,
         choices: question.choices.map(c => ({ value: c })),
@@ -44,11 +52,17 @@ export default function QuestionForm({ question, trigger }: QuestionFormProps) {
         section: 'Script and Vocabulary',
         choices: [{ value: '' }, { value: '' }],
         correctAnswer: '',
+        explanation: '',
+        audioUrl: '',
+        imageUrl: '',
+        allowReview: true,
+        maxPlays: 0,
       };
 
   const form = useForm<QuestionFormValues>({
     resolver: zodResolver(questionFormSchema),
     defaultValues,
+    reValidateMode: "onChange",
   });
 
   const { fields, append, remove } = useFieldArray({
@@ -56,17 +70,50 @@ export default function QuestionForm({ question, trigger }: QuestionFormProps) {
     name: "choices"
   });
 
-  function onSubmit(data: QuestionFormValues) {
-    // In a real app, this would be a server action
-    console.log('Form submitted:', data);
-    setIsOpen(false);
-    form.reset();
+  async function onSubmit(data: QuestionFormValues) {
+    setIsLoading(true);
+    try {
+      const questionData = {
+        ...data,
+        choices: data.choices.map(c => c.value),
+      };
+
+      if (question) {
+        // Update existing question
+        const questionRef = doc(db, "questions", question.id);
+        await setDoc(questionRef, questionData);
+        toast({
+          title: 'Success!',
+          description: 'Question has been updated.',
+        });
+      } else {
+        // Add new question
+        await addDoc(collection(db, "questions"), questionData);
+        toast({
+          title: 'Success!',
+          description: 'New question has been added.',
+        });
+      }
+      setIsOpen(false);
+      form.reset(defaultValues);
+    } catch (error) {
+      console.error("Error saving question: ", error);
+      toast({
+        variant: 'destructive',
+        title: 'An error occurred.',
+        description: 'Could not save the question. Please try again.',
+      });
+    } finally {
+      setIsLoading(false);
+    }
   }
+  
+  const section = form.watch('section');
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="sm:max-w-[625px]">
+      <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{question ? 'Edit Question' : 'Add New Question'}</DialogTitle>
           <DialogDescription>
@@ -74,20 +121,7 @@ export default function QuestionForm({ question, trigger }: QuestionFormProps) {
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="questionText"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Question Text</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder="E.g., 「山」の正しい読み方はどれですか。" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pr-4">
             <FormField
               control={form.control}
               name="section"
@@ -101,7 +135,7 @@ export default function QuestionForm({ question, trigger }: QuestionFormProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {['Script and Vocabulary', 'Conversation and Expression', 'Listening Comprehension', 'Reading Comprehension'].map(section => (
+                      {SECTIONS_ORDER.map(section => (
                         <SelectItem key={section} value={section}>{section}</SelectItem>
                       ))}
                     </SelectContent>
@@ -110,7 +144,21 @@ export default function QuestionForm({ question, trigger }: QuestionFormProps) {
                 </FormItem>
               )}
             />
-             <div>
+            <FormField
+              control={form.control}
+              name="questionText"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Question Text</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="E.g., 「山」の正しい読み方はどれですか。" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div>
                 <Label>Choices</Label>
                 <div className="space-y-2 mt-2">
                 {fields.map((field, index) => (
@@ -145,7 +193,7 @@ export default function QuestionForm({ question, trigger }: QuestionFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Correct Answer</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select the correct answer" />
@@ -162,13 +210,97 @@ export default function QuestionForm({ question, trigger }: QuestionFormProps) {
               )}
             />
 
+            <FormField
+              control={form.control}
+              name="explanation"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Explanation (Optional)</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Explain why the correct answer is right." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            {section === 'Listening Comprehension' && (
+              <div className="p-4 border rounded-md space-y-4">
+                <h4 className="font-medium">Listening Section Options</h4>
+                <FormField
+                  control={form.control}
+                  name="audioUrl"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Audio URL</FormLabel>
+                      <FormControl>
+                        <Input placeholder="https://example.com/audio.mp3" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="maxPlays"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Max Plays</FormLabel>
+                      <FormControl>
+                        <Input type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10))}/>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="allowReview"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>
+                          Allow Review
+                        </FormLabel>
+                        <FormMessage />
+                      </div>
+                    </FormItem>
+                  )}
+                />
+              </div>
+            )}
+             
+            <FormField
+              control={form.control}
+              name="imageUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Image URL (Optional)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="https://example.com/image.png" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+
             <DialogFooter>
                <DialogClose asChild>
-                <Button type="button" variant="secondary">
+                <Button type="button" variant="secondary" disabled={isLoading}>
                   Cancel
                 </Button>
               </DialogClose>
-              <Button type="submit">Save changes</Button>
+              <Button type="submit" disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save changes
+              </Button>
             </DialogFooter>
           </form>
         </Form>
