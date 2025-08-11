@@ -2,9 +2,7 @@
 'use client';
 
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
-import { initializeApp, getApps, getApp, FirebaseOptions } from 'firebase/app';
 import { 
-    getAuth,
     onAuthStateChanged, 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
@@ -12,21 +10,8 @@ import {
     User as FirebaseUser,
     updateProfile,
 } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import type { User, UserRole } from '@/lib/types';
-
-// Your web app's Firebase configuration
-const firebaseConfig: FirebaseOptions = {
-  apiKey: "AIzaSyCGBlG2LiS0fAsDhW66MSieRkYWz29tyvE",
-  authDomain: "lakyota-education.firebaseapp.com",
-  projectId: "lakyota-education",
-  storageBucket: "lakyota-education.firebasestorage.app",
-  messagingSenderId: "393617873156",
-  appId: "1:393617873156:web:b1ae7c8041762865a39851"
-};
-
-// Initialize Firebase
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const auth = getAuth(app);
 
 
 interface AuthContextType {
@@ -51,7 +36,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // NOTE: In a real app, the role would be stored in a database (like Firestore)
         // and retrieved here. For this mock, we'll store it in localStorage.
         const storedRole = localStorage.getItem('userRole') as UserRole | null;
-        const userRole = storedRole || 'student';
+        const userRole = storedRole || 'student'; // Default to student if nothing is stored
         
         setUser({
           uid: firebaseUser.uid,
@@ -63,6 +48,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } else {
         setUser(null);
         setRole(null);
+        localStorage.removeItem('userRole');
       }
       setLoading(false);
     });
@@ -71,20 +57,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
   
   const login = async (email: string, password: string, role: UserRole) => {
-    await signInWithEmailAndPassword(auth, email, password);
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const firebaseUser = userCredential.user;
+    
     localStorage.setItem('userRole', role);
+    setUser({
+        uid: firebaseUser.uid,
+        email: firebaseUser.email,
+        name: firebaseUser.displayName,
+        role: role,
+    });
     setRole(role);
   };
 
   const register = async (email: string, password: string, name: string, role: UserRole) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(userCredential.user, { displayName: name });
+    const firebaseUser = userCredential.user;
+    await updateProfile(firebaseUser, { displayName: name });
     
     // Manually set user state after registration
     localStorage.setItem('userRole', role);
     setUser({
-        uid: userCredential.user.uid,
-        email: userCredential.user.email,
+        uid: firebaseUser.uid,
+        email: firebaseUser.email,
         name: name,
         role: role
     });
@@ -93,7 +88,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = async () => {
     await signOut(auth);
-    localStorage.removeItem('userRole');
   };
 
   return (
