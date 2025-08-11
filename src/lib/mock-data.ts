@@ -162,14 +162,19 @@ export const mockExam: Exam = {
 
 export const sampleExamsForSeeding: Omit<Exam, 'id'>[] = [
   {
-    title: "JFT-Basic Practice Exam 1",
+    title: "JFT-Basic Sample - Section A",
     status: 'active',
-    questions: questions.slice(0, 30),
+    questions: questions.slice(0, 15),
   },
   {
-    title: "JFT-Basic Practice Exam 2",
+    title: "JFT-Basic Sample - Section B (Archived)",
     status: 'archived',
-    questions: questions.slice(30, 60),
+    questions: questions.slice(15, 30),
+  },
+  {
+    title: "Full JFT-Basic Practice Exam",
+    status: 'active',
+    questions: questions.slice(0, 60),
   }
 ];
 
