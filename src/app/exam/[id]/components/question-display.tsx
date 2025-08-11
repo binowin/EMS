@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Question } from '@/lib/types';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
@@ -17,14 +18,27 @@ export default function QuestionDisplay({ question, onAnswer, userAnswer }: Ques
   const [playCount, setPlayCount] = useState(0);
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
 
-  const handlePlayAudio = () => {
-    if (question.audioUrl && playCount < question.maxPlays) {
-      let audioInstance = audio;
-      if(!audioInstance) {
-          audioInstance = new Audio(question.audioUrl);
-          setAudio(audioInstance);
+  useEffect(() => {
+    if (question.audioUrl) {
+      const audioInstance = new Audio(question.audioUrl);
+      setAudio(audioInstance);
+    }
+    // Reset play count when question changes
+    setPlayCount(0);
+
+    // Cleanup audio element on component unmount
+    return () => {
+      if (audio) {
+        audio.pause();
+        setAudio(null);
       }
-      audioInstance.play();
+    };
+  }, [question.id, question.audioUrl]);
+
+  const handlePlayAudio = () => {
+    if (audio && playCount < question.maxPlays) {
+      audio.currentTime = 0;
+      audio.play();
       setPlayCount(prev => prev + 1);
     }
   };
