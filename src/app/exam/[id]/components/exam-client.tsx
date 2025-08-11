@@ -99,7 +99,7 @@ export default function ExamClient({ exam }: { exam: Exam }) {
       try {
         await addDoc(collection(db, "results"), {
           studentId: user.uid,
-          studentName: user.name || "Anonymous",
+          studentName: user?.name || "Anonymous",
           examId: exam.id,
           examTitle: exam.title,
           score: scaledScore,
