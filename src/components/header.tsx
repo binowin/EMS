@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetTrigger, SheetContent } from "@/components/ui/sheet";
-import { Menu, LogIn, UserPlus, LogOut, UserCircle } from "lucide-react";
+import { Menu, LogIn, UserPlus, LogOut, UserCircle, Home } from "lucide-react";
 import Logo from "./logo";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,8 @@ export default function Header() {
   const navLinks: { href: string, label: string }[] = [
   ];
 
+  const dashboardUrl = user ? `/dashboard?role=${role}` : '/login';
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center">
@@ -61,7 +63,14 @@ export default function Header() {
           </nav>
         </div>
 
-        <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
+        <div className="flex-1 items-center justify-center text-center hidden md:flex">
+            <Link href={dashboardUrl} className="flex items-center gap-2 text-sm font-medium text-foreground/80 hover:text-foreground">
+                <Home className="h-4 w-4" />
+                Home
+            </Link>
+        </div>
+
+        <div className="flex flex-1 items-center justify-end space-x-2">
           <div className="md:hidden">
             <Sheet>
               <SheetTrigger asChild>
