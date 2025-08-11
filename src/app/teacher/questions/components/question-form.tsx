@@ -85,6 +85,11 @@ export default function QuestionForm({ question, trigger, onSuccess }: QuestionF
         choices: data.choices.map(c => c.value),
       };
 
+      // Remove empty optional fields before saving
+      if (!questionData.explanation) delete (questionData as Partial<typeof questionData>).explanation;
+      if (!questionData.audioUrl) delete (questionData as Partial<typeof questionData>).audioUrl;
+      if (!questionData.imageUrl) delete (questionData as Partial<typeof questionData>).imageUrl;
+      
       if (question) {
         const questionRef = doc(db, "questions", question.id);
         await setDoc(questionRef, questionData);
