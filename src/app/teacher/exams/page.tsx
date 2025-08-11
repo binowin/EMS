@@ -1,12 +1,76 @@
+
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { mockExam } from "@/lib/mock-data";
-import { MoreHorizontal, PlusCircle } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Exam } from "@/lib/types";
+import { MoreHorizontal, PlusCircle, Archive, FileUp, Trash2 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { useState, useEffect, useCallback } from "react";
+import { collection, query, onSnapshot, doc, updateDoc, deleteDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { Skeleton } from "@/components/ui/skeleton";
+import ExamForm from "./components/exam-form";
+import { useToast } from "@/hooks/use-toast";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 export default function ExamsPage() {
-  // In a real app, you would fetch exams from Firestore
-  const exams = [mockExam];
+  const [exams, setExams] = useState<Exam[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  const fetchExams = useCallback(() => {
+    const q = query(collection(db, "exams"));
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const examsData: Exam[] = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      } as Exam));
+      setExams(examsData);
+      setLoading(false);
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = fetchExams();
+    return () => unsubscribe();
+  }, [fetchExams]);
+
+  const handleToggleArchive = async (exam: Exam) => {
+    const newStatus = exam.status === 'active' ? 'archived' : 'active';
+    try {
+      const examRef = doc(db, 'exams', exam.id);
+      await updateDoc(examRef, { status: newStatus });
+      toast({
+        title: 'Success',
+        description: `Exam has been ${newStatus === 'active' ? 'published' : 'archived'}.`,
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to update exam status.',
+      });
+    }
+  };
+
+  const handleDelete = async (examId: string) => {
+    try {
+      await deleteDoc(doc(db, "exams", examId));
+      toast({
+        title: "Exam Deleted",
+        description: "The exam has been successfully deleted.",
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to delete the exam.",
+      });
+    }
+  };
+
 
   return (
     <div>
@@ -17,10 +81,15 @@ export default function ExamsPage() {
                 Create, publish, and archive exams.
             </p>
         </div>
-        <Button>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Create Exam
-        </Button>
+        <ExamForm 
+          trigger={
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Create Exam
+            </Button>
+          }
+          onSuccess={fetchExams}
+        />
       </div>
       
       <Card>
@@ -29,31 +98,73 @@ export default function ExamsPage() {
             <CardDescription>A list of exams currently available to students.</CardDescription>
         </CardHeader>
         <CardContent>
-           <div className="rounded-md border">
-            {exams.map((exam) => (
-                <div key={exam.id} className="flex items-center justify-between p-4 border-b">
-                    <div>
-                        <p className="font-semibold">{exam.title}</p>
-                        <p className="text-sm text-muted-foreground">
-                            {exam.questions.length} questions - Status: <span className="capitalize text-accent">{exam.status}</span>
-                        </p>
-                    </div>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
-                            <span className="sr-only">Open menu</span>
-                            <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem>Edit</DropdownMenuItem>
-                            <DropdownMenuItem>Archive</DropdownMenuItem>
-                            <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                </div>
-            ))}
-           </div>
+           {loading ? (
+             <div className="space-y-4">
+                <Skeleton className="h-16 w-full" />
+                <Skeleton className="h-16 w-full" />
+              </div>
+           ) : (
+             <div className="rounded-md border">
+              {exams.length > 0 ? exams.map((exam) => (
+                  <div key={exam.id} className="flex items-center justify-between p-4 border-b">
+                      <div>
+                          <p className="font-semibold">{exam.title}</p>
+                          <p className="text-sm text-muted-foreground">
+                              {exam.questions.length} questions - Status: <span className={`capitalize font-medium ${exam.status === 'active' ? 'text-accent' : 'text-muted-foreground'}`}>{exam.status}</span>
+                          </p>
+                      </div>
+                      <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="h-8 w-8 p-0">
+                              <span className="sr-only">Open menu</span>
+                              <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                              <ExamForm 
+                                exam={exam}
+                                trigger={
+                                  <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                                      Edit
+                                  </DropdownMenuItem>
+                                }
+                                onSuccess={fetchExams}
+                              />
+                              <DropdownMenuItem onClick={() => handleToggleArchive(exam)}>
+                                {exam.status === 'active' ? <Archive className="mr-2 h-4 w-4" /> : <FileUp className="mr-2 h-4 w-4" />}
+                                {exam.status === 'active' ? 'Archive' : 'Publish'}
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <DropdownMenuItem className="text-destructive" onSelect={(e) => e.preventDefault()}>
+                                        <Trash2 className="mr-2 h-4 w-4" />
+                                        Delete
+                                    </DropdownMenuItem>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        This action cannot be undone. This will permanently delete the exam.
+                                    </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleDelete(exam.id)} className="bg-destructive hover:bg-destructive/90">
+                                        Delete
+                                    </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                               </AlertDialog>
+                          </DropdownMenuContent>
+                      </DropdownMenu>
+                  </div>
+              )) : (
+                <div className="text-center p-8 text-muted-foreground">No exams found.</div>
+              )}
+             </div>
+           )}
         </CardContent>
       </Card>
     </div>
