@@ -14,73 +14,86 @@ import ExamForm from "./components/exam-form";
 import { useToast } from "@/hooks/use-toast";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { sampleExamsForSeeding } from "@/lib/mock-data";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function ExamsPage() {
   const [exams, setExams] = useState<Exam[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const fetchExams = useCallback(() => {
     // This function is defined to be used as a callback on success operations.
-    const q = query(collection(db, "exams"));
-    return onSnapshot(q, (querySnapshot) => {
-      const examsData: Exam[] = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      } as Exam));
-      setExams(examsData);
-      setLoading(false);
-    }, (error) => {
-        console.error("Error fetching exams:", error);
-        setLoading(false);
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: "Failed to fetch exams from the database."
-        });
-    });
-  }, [toast]);
+  }, []);
 
   useEffect(() => {
+    if (!user) {
+        // Wait for user to be authenticated
+        setLoading(false);
+        return;
+    }
+    
     setLoading(true);
-    let unsubscribe: () => void;
-
+    
+    const examsCollection = collection(db, "exams");
+    
     const seedAndFetch = async () => {
-      try {
-        const examsCollection = collection(db, "exams");
-        const snapshot = await getCountFromServer(examsCollection);
-        
-        if (snapshot.data().count === 0) {
-            toast({ title: "No exams found.", description: "Seeding sample exams..." });
-            const batch = writeBatch(db);
-            sampleExamsForSeeding.forEach((exam) => {
-                const docRef = doc(collection(db, "exams"));
-                batch.set(docRef, exam);
+        try {
+            const snapshot = await getCountFromServer(examsCollection);
+            
+            if (snapshot.data().count === 0) {
+                toast({ title: "No exams found.", description: "Seeding sample exams..." });
+                const batch = writeBatch(db);
+                sampleExamsForSeeding.forEach((exam) => {
+                    const docRef = doc(collection(db, "exams"));
+                    batch.set(docRef, exam);
+                });
+                await batch.commit();
+                toast({ title: "Sample exams added successfully!" });
+            }
+        } catch (error) {
+            console.error("Error seeding exams: ", error);
+            toast({
+                variant: "destructive",
+                title: "Error seeding data",
+                description: "Could not seed sample exams. Check Firestore permissions.",
             });
-            await batch.commit();
-            toast({ title: "Sample exams added successfully!" });
         }
-      } catch (error) {
-        console.error("Error seeding exams: ", error);
-        toast({
-            variant: "destructive",
-            title: "Error seeding data",
-            description: "Could not seed sample exams.",
+
+        const q = query(examsCollection);
+        const unsubscribe = onSnapshot(q, (querySnapshot) => {
+            const examsData: Exam[] = querySnapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+            } as Exam));
+            setExams(examsData);
+            setLoading(false);
+        }, (error) => {
+            console.error("Error fetching exams:", error);
+            setLoading(false);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to fetch exams from the database."
+            });
         });
-      } finally {
-        // After attempting to seed, fetch the exams.
-        unsubscribe = fetchExams();
-      }
+
+        return unsubscribe;
     };
 
-    seedAndFetch();
+    let unsubscribe: (() => void) | undefined;
+    seedAndFetch().then(unsub => {
+        if (unsub) {
+            unsubscribe = unsub;
+        }
+    });
 
     return () => {
       if (unsubscribe) {
         unsubscribe();
       }
     };
-  }, [toast, fetchExams]);
+  }, [user, toast]);
 
   const handleToggleArchive = async (exam: Exam) => {
     const newStatus = exam.status === 'active' ? 'archived' : 'active';
