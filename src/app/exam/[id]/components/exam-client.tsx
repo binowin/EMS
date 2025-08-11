@@ -81,35 +81,6 @@ export default function ExamClient({ examId }: { examId: string }) {
 
   const currentQuestion = exam?.questions[currentQuestionIndex];
 
-  useEffect(() => {
-    if (examFinished || isSubmitting || !exam) return;
-
-    const timer = setInterval(() => {
-      setTimeLeft(prevTime => {
-        if (prevTime <= 1) {
-          clearInterval(timer);
-          finishExam();
-          return 0;
-        }
-        return prevTime - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [examFinished, isSubmitting, exam, finishExam]);
-
-  const handleAnswer = (questionId: string, selectedAnswer: string) => {
-    setAnswers(prev => {
-      const existingAnswerIndex = prev.findIndex(a => a.questionId === questionId);
-      if (existingAnswerIndex > -1) {
-        const newAnswers = [...prev];
-        newAnswers[existingAnswerIndex] = { questionId, selectedAnswer };
-        return newAnswers;
-      }
-      return [...prev, { questionId, selectedAnswer }];
-    });
-  };
-  
   const finishExam = useCallback(async () => {
     if (isSubmitting || examFinished || !exam) return;
     setIsSubmitting(true);
@@ -143,6 +114,35 @@ export default function ExamClient({ examId }: { examId: string }) {
     setExamFinished(true);
     setIsSubmitting(false);
   }, [answers, exam, user, isSubmitting, examFinished]);
+
+  useEffect(() => {
+    if (examFinished || isSubmitting || !exam) return;
+
+    const timer = setInterval(() => {
+      setTimeLeft(prevTime => {
+        if (prevTime <= 1) {
+          clearInterval(timer);
+          finishExam();
+          return 0;
+        }
+        return prevTime - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [examFinished, isSubmitting, exam, finishExam]);
+
+  const handleAnswer = (questionId: string, selectedAnswer: string) => {
+    setAnswers(prev => {
+      const existingAnswerIndex = prev.findIndex(a => a.questionId === questionId);
+      if (existingAnswerIndex > -1) {
+        const newAnswers = [...prev];
+        newAnswers[existingAnswerIndex] = { questionId, selectedAnswer };
+        return newAnswers;
+      }
+      return [...prev, { questionId, selectedAnswer }];
+    });
+  };
 
   const goToNextQuestion = () => {
     if (exam && currentQuestionIndex < exam.questions.length - 1) {
