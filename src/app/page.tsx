@@ -35,12 +35,12 @@ export default function Home() {
                 </div>
               </div>
               <Image
-                src="https://placehold.co/600x400.png"
+                src="https://firebasestudio.googleapis.com/v0/client-provided-images/user-img-3b6925e0-e374-4b53-911b-c689d08405a3"
                 width="600"
                 height="400"
                 alt="Hero"
-                data-ai-hint="online learning education"
-                className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last"
+                data-ai-hint="education logo"
+                className="mx-auto aspect-video overflow-hidden rounded-xl object-contain sm:w-full lg:order-last"
               />
             </div>
           </div>
