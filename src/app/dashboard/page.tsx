@@ -6,9 +6,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { FileText, PlusCircle, BarChart2, ArrowRight, BookOpen, Clock, CheckCircle } from "lucide-react";
-import { useState, useEffect, useCallback } from "react";
-import type { Exam, UserRole } from "@/lib/types";
-import { collection, query, where, getDocs, onSnapshot } from "firebase/firestore";
+import { useState, useEffect } from "react";
+import type { Exam } from "@/lib/types";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
 

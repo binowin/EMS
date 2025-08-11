@@ -6,13 +6,13 @@ import type { Exam, Question, Answer, ExamSection } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { AlertTriangle, Clock, ArrowLeft, ArrowRight } from 'lucide-react';
+import { AlertTriangle, Clock, ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import QuestionDisplay from './question-display';
 import ResultsDisplay from './results-display';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
-import { collection, addDoc } from 'firebase/firestore';
+import { collection, addDoc, doc, getDoc } from 'firebase/firestore';
 
 const EXAM_DURATION = 60 * 60; // 60 minutes in seconds
 
@@ -23,37 +23,66 @@ const SECTIONS_ORDER: ExamSection[] = [
   'Reading Comprehension',
 ];
 
-export default function ExamClient({ exam }: { exam: Exam }) {
+export default function ExamClient({ examId }: { examId: string }) {
   const { user } = useAuth();
+  const [exam, setExam] = useState<Exam | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [timeLeft, setTimeLeft] = useState(EXAM_DURATION);
   const [examFinished, setExamFinished] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+   useEffect(() => {
+    async function fetchExam() {
+      if (!examId) return;
+      try {
+        setLoading(true);
+        const docRef = doc(db, 'exams', examId);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          setExam({ id: docSnap.id, ...docSnap.data() } as Exam);
+        } else {
+          setError('Exam not found.');
+        }
+      } catch (err) {
+        console.error(err);
+        setError('Failed to load exam.');
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchExam();
+  }, [examId]);
+
   const sections = useMemo(() => {
+    if (!exam) return [];
     return SECTIONS_ORDER.map(sectionName => ({
       name: sectionName,
       questions: exam.questions.filter(q => q.section === sectionName)
     }));
-  }, [exam.questions]);
+  }, [exam]);
 
   const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
 
   const currentSection = sections[currentSectionIndex];
-  const questionsInCurrentSection = currentSection.questions;
+  const questionsInCurrentSection = currentSection?.questions;
+
   const currentQuestionInSectionIndex = useMemo(() => {
+    if (!exam) return 0;
     let cumulativeQuestions = 0;
     for (let i = 0; i < currentSectionIndex; i++) {
       cumulativeQuestions += sections[i].questions.length;
     }
     return currentQuestionIndex - cumulativeQuestions;
-  }, [currentQuestionIndex, currentSectionIndex, sections]);
+  }, [currentQuestionIndex, currentSectionIndex, sections, exam]);
 
-  const currentQuestion = exam.questions[currentQuestionIndex];
+  const currentQuestion = exam?.questions[currentQuestionIndex];
 
   useEffect(() => {
-    if (examFinished || isSubmitting) return;
+    if (examFinished || isSubmitting || !exam) return;
 
     const timer = setInterval(() => {
       setTimeLeft(prevTime => {
@@ -67,7 +96,7 @@ export default function ExamClient({ exam }: { exam: Exam }) {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [examFinished, isSubmitting]);
+  }, [examFinished, isSubmitting, exam, finishExam]);
 
   const handleAnswer = (questionId: string, selectedAnswer: string) => {
     setAnswers(prev => {
@@ -82,7 +111,7 @@ export default function ExamClient({ exam }: { exam: Exam }) {
   };
   
   const finishExam = useCallback(async () => {
-    if (isSubmitting || examFinished) return;
+    if (isSubmitting || examFinished || !exam) return;
     setIsSubmitting(true);
 
     const correctAnswers = answers.filter(answer => {
@@ -108,7 +137,6 @@ export default function ExamClient({ exam }: { exam: Exam }) {
         });
       } catch (error) {
         console.error("Error saving results: ", error);
-        // Optionally show an error to the user
       }
     }
 
@@ -117,7 +145,7 @@ export default function ExamClient({ exam }: { exam: Exam }) {
   }, [answers, exam, user, isSubmitting, examFinished]);
 
   const goToNextQuestion = () => {
-    if (currentQuestionIndex < exam.questions.length - 1) {
+    if (exam && currentQuestionIndex < exam.questions.length - 1) {
       const nextQuestionIndex = currentQuestionIndex + 1;
       const nextQuestion = exam.questions[nextQuestionIndex];
 
@@ -131,7 +159,7 @@ export default function ExamClient({ exam }: { exam: Exam }) {
   };
 
   const goToPreviousQuestion = () => {
-    if (currentQuestionIndex > 0) {
+    if (exam && currentQuestionIndex > 0) {
       const prevQuestionIndex = currentQuestionIndex - 1;
       const prevQuestion = exam.questions[prevQuestionIndex];
       
@@ -141,6 +169,28 @@ export default function ExamClient({ exam }: { exam: Exam }) {
       setCurrentQuestionIndex(prevQuestionIndex);
     }
   };
+  
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center text-destructive">
+        <AlertTriangle className="mx-auto h-12 w-12" />
+        <h2 className="mt-4 text-xl font-semibold">{error}</h2>
+        <p>There was an issue loading your exam. Please try again later.</p>
+      </div>
+    );
+  }
+
+  if (!exam || !currentQuestion) {
+    return <div className="text-center">Exam data is not available.</div>;
+  }
   
   const progress = (currentQuestionIndex / exam.questions.length) * 100;
   const minutes = Math.floor(timeLeft / 60);
