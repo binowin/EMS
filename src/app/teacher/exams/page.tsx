@@ -7,17 +7,39 @@ import { Exam } from "@/lib/types";
 import { MoreHorizontal, PlusCircle, Archive, FileUp, Trash2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { useState, useEffect, useCallback } from "react";
-import { collection, query, onSnapshot, doc, updateDoc, deleteDoc } from "firebase/firestore";
+import { collection, query, onSnapshot, doc, updateDoc, deleteDoc, getDocs, addDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
 import ExamForm from "./components/exam-form";
 import { useToast } from "@/hooks/use-toast";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { sampleExamsForSeeding } from "@/lib/mock-data";
 
 export default function ExamsPage() {
   const [exams, setExams] = useState<Exam[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+
+  const seedExams = useCallback(async () => {
+    try {
+      const examsCollection = collection(db, "exams");
+      const snapshot = await getDocs(examsCollection);
+      if (snapshot.empty) {
+        toast({ title: "No exams found.", description: "Seeding sample exams..." });
+        for (const exam of sampleExamsForSeeding) {
+          await addDoc(examsCollection, exam);
+        }
+        toast({ title: "Sample exams added successfully!" });
+      }
+    } catch (error) {
+      console.error("Error seeding exams: ", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to seed sample exams.",
+      });
+    }
+  }, [toast]);
 
   const fetchExams = useCallback(() => {
     const q = query(collection(db, "exams"));
@@ -28,14 +50,27 @@ export default function ExamsPage() {
       } as Exam));
       setExams(examsData);
       setLoading(false);
+    }, (error) => {
+        console.error("Error fetching exams:", error);
+        setLoading(false);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Failed to fetch exams from the database."
+        })
     });
     return unsubscribe;
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
-    const unsubscribe = fetchExams();
-    return () => unsubscribe();
-  }, [fetchExams]);
+    async function initialize() {
+        setLoading(true);
+        await seedExams();
+        const unsubscribe = fetchExams();
+        return () => unsubscribe();
+    }
+    initialize();
+  }, [seedExams, fetchExams]);
 
   const handleToggleArchive = async (exam: Exam) => {
     const newStatus = exam.status === 'active' ? 'archived' : 'active';
@@ -94,8 +129,8 @@ export default function ExamsPage() {
       
       <Card>
         <CardHeader>
-            <CardTitle>Published Exams</CardTitle>
-            <CardDescription>A list of exams currently available to students.</CardDescription>
+            <CardTitle>All Exams</CardTitle>
+            <CardDescription>A list of all exams in the system.</CardDescription>
         </CardHeader>
         <CardContent>
            {loading ? (

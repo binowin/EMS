@@ -160,6 +160,19 @@ export const mockExam: Exam = {
   questions: questions,
 };
 
+export const sampleExamsForSeeding: Omit<Exam, 'id'>[] = [
+  {
+    title: "JFT-Basic Practice Exam 1",
+    status: 'active',
+    questions: questions.slice(0, 30),
+  },
+  {
+    title: "JFT-Basic Practice Exam 2",
+    status: 'archived',
+    questions: questions.slice(30, 60),
+  }
+];
+
 export const SECTIONS_ORDER: ExamSection[] = [
   'Script and Vocabulary',
   'Conversation and Expression',
