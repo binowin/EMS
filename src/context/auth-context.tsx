@@ -2,8 +2,9 @@
 'use client';
 
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
-import { auth } from '@/lib/firebase';
+import { initializeApp, getApps, getApp } from 'firebase/app';
 import { 
+    getAuth,
     onAuthStateChanged, 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
@@ -12,6 +13,21 @@ import {
     updateProfile,
 } from 'firebase/auth';
 import type { User, UserRole } from '@/lib/types';
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCGBlG2LiS0fAsDhW66MSieRkYWz29tyvE",
+  authDomain: "lakyota-education.firebaseapp.com",
+  projectId: "lakyota-education",
+  storageBucket: "lakyota-education.firebasestorage.app",
+  messagingSenderId: "393617873156",
+  appId: "1:393617873156:web:b1ae7c8041762865a39851"
+};
+
+// Initialize Firebase
+const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+const auth = getAuth(app);
+
 
 interface AuthContextType {
   user: User | null;
