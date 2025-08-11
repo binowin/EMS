@@ -33,9 +33,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser: FirebaseUser | null) => {
       if (firebaseUser) {
-        // When auth state changes, get role from localStorage
         const storedRole = localStorage.getItem('userRole') as UserRole | null;
-        const userRole = storedRole || 'student'; // Default to student if not found
+        const userRole = storedRole || 'student';
 
         setUser({
           uid: firebaseUser.uid,
@@ -45,7 +44,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         });
         setRole(userRole);
       } else {
-        // Clear user and role on logout
         setUser(null);
         setRole(null);
         localStorage.removeItem('userRole');
@@ -57,22 +55,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
   
   const login = async (email: string, password: string, role: UserRole) => {
-    // Set role in local storage *before* signing in
-    // This ensures onAuthStateChanged picks it up correctly
     localStorage.setItem('userRole', role);
     await signInWithEmailAndPassword(auth, email, password);
-    // onAuthStateChanged will handle setting the user state
   };
 
   const register = async (email: string, password: string, name: string, role: UserRole) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const firebaseUser = userCredential.user;
     
-    // Set role in local storage immediately after creation
-    localStorage.setItem('userRole', role);
-    
-    // Update the profile and then update the local state
     await updateProfile(firebaseUser, { displayName: name });
+    
+    localStorage.setItem('userRole', role);
 
     setUser({
         uid: firebaseUser.uid,
@@ -85,12 +78,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = async () => {
     await signOut(auth);
-    // onAuthStateChanged will handle cleanup
   };
 
   return (
     <AuthContext.Provider value={{ user, role, loading, login, register, logout }}>
-      {children}
+      {!loading && children}
     </AuthContext.Provider>
   );
 };
