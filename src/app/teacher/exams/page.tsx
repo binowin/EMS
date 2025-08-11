@@ -38,34 +38,12 @@ export default function ExamsPage() {
     const examsCollection = collection(db, "exams");
 
     const unsubscribe = onSnapshot(query(examsCollection), async (snapshot) => {
-        if (snapshot.empty) {
-            try {
-                toast({ title: "No exams found.", description: "Seeding sample exams..." });
-                const batch = writeBatch(db);
-                sampleExamsForSeeding.forEach((exam) => {
-                    const docRef = doc(collection(db, "exams"));
-                    batch.set(docRef, exam);
-                });
-                await batch.commit();
-                toast({ title: "Sample exams added successfully!" });
-                // The onSnapshot listener will automatically pick up the newly seeded data.
-            } catch (error) {
-                 console.error("Error seeding exams: ", error);
-                 toast({
-                    variant: "destructive",
-                    title: "Error seeding data",
-                    description: "Could not seed sample exams. Check Firestore permissions.",
-                });
-                setLoading(false);
-            }
-        } else {
-            const examsData: Exam[] = snapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            } as Exam));
-            setExams(examsData);
-            setLoading(false);
-        }
+        const examsData: Exam[] = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        } as Exam));
+        setExams(examsData);
+        setLoading(false);
     }, (error) => {
         console.error("Error fetching exams:", error);
         setLoading(false);

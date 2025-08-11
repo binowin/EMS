@@ -248,42 +248,7 @@ const questions: Question[] = [
   ...generalKnowledgeQuestions
 ];
 
-const getQuestionsBySection = (section: ExamSection, count: number) => {
-    return questions.filter(q => q.section === section).slice(0, count);
-}
-
-export const sampleExamsForSeeding: Omit<Exam, 'id'>[] = [
-  {
-    title: "Test Exam 01",
-    status: 'active',
-    questions: getQuestionsBySection('General Knowledge', 10),
-  },
-  {
-    title: "JFT-Basic Full Practice Exam",
-    status: 'active',
-    questions: [
-        ...getQuestionsBySection('Script and Vocabulary', 5),
-        ...getQuestionsBySection('Conversation and Expression', 5),
-        ...getQuestionsBySection('Listening Comprehension', 5),
-        ...getQuestionsBySection('Reading Comprehension', 5),
-    ],
-  },
-  {
-    title: "JFT-Basic Vocabulary Review",
-    status: 'archived',
-    questions: getQuestionsBySection('Script and Vocabulary', 10),
-  },
-  {
-    title: "JFT-Basic Listening Practice",
-    status: 'active',
-    questions: getQuestionsBySection('Listening Comprehension', 10),
-  },
-  {
-    title: "JFT-Basic Reading Practice",
-    status: 'active',
-    questions: getQuestionsBySection('Reading Comprehension', 10),
-  },
-];
+export const sampleExamsForSeeding: Omit<Exam, 'id'>[] = [];
 
 export const SECTIONS_ORDER: ExamSection[] = [
   'Script and Vocabulary',
@@ -302,5 +267,3 @@ export const getExamById = (id: string): Exam | undefined => {
   }
   return undefined;
 };
-
-    
