@@ -5,7 +5,7 @@ import { getFirestore } from "firebase/firestore";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyCGBlG2LiS0fAsDhW66MSieRkYWz29tyvE",
+  apiKey: "AIzaSyBVljtWasgOSzwp2_c7wndwwOCDP7Wd328",
   authDomain: "lakyota-education.firebaseapp.com",
   projectId: "lakyota-education",
   storageBucket: "lakyota-education.firebasestorage.app",
