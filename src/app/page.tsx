@@ -38,9 +38,9 @@ export default function Home() {
                 src="https://firebasestudio.googleapis.com/v0/client-provided-images/user-img-3b6925e0-e374-4b53-911b-c689d08405a3"
                 width="600"
                 height="400"
-                alt="Hero"
+                alt="Lakyota Education Hero Banner"
                 data-ai-hint="education banner"
-                className="mx-auto aspect-video overflow-hidden rounded-xl object-contain sm:w-full lg:order-last"
+                className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last"
               />
             </div>
           </div>
