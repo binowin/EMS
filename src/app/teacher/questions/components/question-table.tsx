@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -36,20 +37,20 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 
 interface QuestionTableProps {
   data: Question[]
-  onUpdate: (questions: Question[]) => void;
+  onSuccess: () => void;
 }
 
-export default function QuestionTable({ data, onUpdate }: QuestionTableProps) {
+export default function QuestionTable({ data, onSuccess }: QuestionTableProps) {
   const { toast } = useToast();
   
   const handleDelete = async (questionId: string) => {
     try {
       await deleteDoc(doc(db, "questions", questionId));
-      onUpdate(data.filter(q => q.id !== questionId));
       toast({
         title: "Question Deleted",
         description: "The question has been successfully deleted.",
       });
+      onSuccess();
     } catch (error) {
       toast({
         variant: "destructive",
@@ -91,7 +92,7 @@ export default function QuestionTable({ data, onUpdate }: QuestionTableProps) {
                       <Pen className="mr-2 h-4 w-4" />
                       Edit
                   </DropdownMenuItem>
-               } />
+               } onSuccess={onSuccess} />
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <DropdownMenuItem className="text-destructive" onSelect={(e) => e.preventDefault()}>
@@ -152,7 +153,7 @@ export default function QuestionTable({ data, onUpdate }: QuestionTableProps) {
             <Button>
                 <PlusCircle className="mr-2 h-4 w-4" /> Add Question
             </Button>
-        } />
+        } onSuccess={onSuccess} />
       </div>
       <div className="rounded-md border">
         <Table>

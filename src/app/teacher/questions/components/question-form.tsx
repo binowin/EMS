@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type { Question } from '@/lib/types';
 import { SECTIONS_ORDER } from '@/lib/mock-data';
 import { Loader2, Trash2 } from 'lucide-react';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { addDoc, collection, doc, setDoc } from 'firebase/firestore';
@@ -37,35 +37,40 @@ type QuestionFormValues = z.infer<typeof questionFormSchema>;
 interface QuestionFormProps {
   question?: Question;
   trigger: React.ReactNode;
+  onSuccess?: () => void;
 }
 
-export default function QuestionForm({ question, trigger }: QuestionFormProps) {
+export default function QuestionForm({ question, trigger, onSuccess }: QuestionFormProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
 
-  const defaultValues: QuestionFormValues = question
-    ? {
-        ...question,
-        choices: question.choices.map(c => ({ value: c })),
-      }
-    : {
-        questionText: '',
-        section: 'Script and Vocabulary',
-        choices: [{ value: '' }, { value: '' }],
-        correctAnswer: '',
-        explanation: '',
-        audioUrl: '',
-        imageUrl: '',
-        allowReview: true,
-        maxPlays: 0,
-      };
+  const defaultValues: QuestionFormValues = {
+    questionText: '',
+    section: 'Script and Vocabulary',
+    choices: [{ value: '' }, { value: '' }],
+    correctAnswer: '',
+    explanation: '',
+    audioUrl: '',
+    imageUrl: '',
+    allowReview: true,
+    maxPlays: 0,
+  };
 
   const form = useForm<QuestionFormValues>({
     resolver: zodResolver(questionFormSchema),
     defaultValues,
     reValidateMode: "onChange",
   });
+  
+  useEffect(() => {
+    if (isOpen) {
+        form.reset(question ? {
+            ...question,
+            choices: question.choices.map(c => ({value: c}))
+        } : defaultValues)
+    }
+  }, [isOpen, question, form, defaultValues])
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -81,7 +86,6 @@ export default function QuestionForm({ question, trigger }: QuestionFormProps) {
       };
 
       if (question) {
-        // Update existing question
         const questionRef = doc(db, "questions", question.id);
         await setDoc(questionRef, questionData);
         toast({
@@ -89,7 +93,6 @@ export default function QuestionForm({ question, trigger }: QuestionFormProps) {
           description: 'Question has been updated.',
         });
       } else {
-        // Add new question
         await addDoc(collection(db, "questions"), questionData);
         toast({
           title: 'Success!',
@@ -97,7 +100,7 @@ export default function QuestionForm({ question, trigger }: QuestionFormProps) {
         });
       }
       setIsOpen(false);
-      form.reset(defaultValues);
+      onSuccess?.();
     } catch (error) {
       console.error("Error saving question: ", error);
       toast({

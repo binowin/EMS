@@ -1,8 +1,9 @@
+
 "use client";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import QuestionTable from "./components/question-table";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import type { Question } from "@/lib/types";
 import { collection, onSnapshot, query } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -12,7 +13,8 @@ export default function QuestionsPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const fetchQuestions = useCallback(() => {
+    setLoading(true);
     const q = query(collection(db, "questions"));
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const questionsData: Question[] = querySnapshot.docs.map(doc => ({
@@ -21,14 +23,18 @@ export default function QuestionsPage() {
       } as Question));
       setQuestions(questionsData);
       setLoading(false);
+    }, (error) => {
+        console.error("Error fetching questions: ", error);
+        setLoading(false);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [])
 
-  const handleQuestionUpdate = (updatedQuestions: Question[]) => {
-    setQuestions(updatedQuestions);
-  }
+  useEffect(() => {
+    const unsubscribe = fetchQuestions();
+    return () => unsubscribe();
+  }, [fetchQuestions]);
 
   return (
     <div>
@@ -50,7 +56,7 @@ export default function QuestionsPage() {
                 <Skeleton className="h-12 w-full" />
               </div>
             ) : (
-              <QuestionTable data={questions} onUpdate={handleQuestionUpdate} />
+              <QuestionTable data={questions} onSuccess={fetchQuestions} />
             )}
         </CardContent>
       </Card>
