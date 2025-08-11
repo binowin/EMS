@@ -33,10 +33,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser: FirebaseUser | null) => {
       if (firebaseUser) {
-        // NOTE: In a real app, the role would be stored in a database (like Firestore)
-        // and retrieved here. For this mock, we'll store it in localStorage.
         const storedRole = localStorage.getItem('userRole') as UserRole | null;
-        const userRole = storedRole || 'student'; // Default to student if nothing is stored
+        const userRole = storedRole || 'student';
         
         setUser({
           uid: firebaseUser.uid,
@@ -75,7 +73,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const firebaseUser = userCredential.user;
     await updateProfile(firebaseUser, { displayName: name });
     
-    // Manually set user state after registration
     localStorage.setItem('userRole', role);
     setUser({
         uid: firebaseUser.uid,
