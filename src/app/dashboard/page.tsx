@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -6,9 +7,34 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { FileText, PlusCircle, BarChart2, ArrowRight, BookOpen, Clock, CheckCircle } from "lucide-react";
 import { useState, useEffect } from "react";
-import type { UserRole } from "@/lib/types";
+import type { Exam, UserRole } from "@/lib/types";
+import { collection, query, where, getDocs } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function StudentDashboard() {
+  const [activeExams, setActiveExams] = useState<Exam[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchActiveExams() {
+      try {
+        const q = query(collection(db, "exams"), where("status", "==", "active"));
+        const querySnapshot = await getDocs(q);
+        const examsData: Exam[] = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        } as Exam));
+        setActiveExams(examsData);
+      } catch (error) {
+        console.error("Error fetching active exams: ", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchActiveExams();
+  }, []);
+
   return (
     <div className="p-4 md:p-8">
       <h1 className="text-3xl font-bold mb-4 font-headline">Welcome, Student!</h1>
@@ -44,20 +70,33 @@ function StudentDashboard() {
           <CardDescription>Select a practice exam to start.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center justify-between p-4 border rounded-lg">
-            <div className="flex items-center gap-4">
-              <FileText className="w-8 h-8 text-primary" />
-              <div>
-                <h3 className="font-semibold">Practice Exam</h3>
-                <p className="text-sm text-muted-foreground">~60 Questions, 60 Minutes</p>
-              </div>
+          {loading ? (
+            <div className="space-y-4">
+              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-20 w-full" />
             </div>
-            <Button asChild>
-              <Link href="/exam/jft-basic-01">
-                Start Exam <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
+          ) : activeExams.length > 0 ? (
+             <div className="space-y-4">
+                {activeExams.map(exam => (
+                  <div key={exam.id} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="flex items-center gap-4">
+                      <FileText className="w-8 h-8 text-primary" />
+                      <div>
+                        <h3 className="font-semibold">{exam.title}</h3>
+                        <p className="text-sm text-muted-foreground">{exam.questions.length} Questions, ~60 Minutes</p>
+                      </div>
+                    </div>
+                    <Button asChild>
+                      <Link href={`/exam/${exam.id}`}>
+                        Start Exam <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </div>
+                ))}
+            </div>
+          ) : (
+            <p className="text-center text-muted-foreground py-8">No active exams are available at this time.</p>
+          )}
         </CardContent>
       </Card>
     </div>
