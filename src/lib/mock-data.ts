@@ -163,19 +163,24 @@ export const mockExam: Exam = {
 
 export const sampleExamsForSeeding: Omit<Exam, 'id'>[] = [
   {
-    title: "JFT-Basic Practice Exam (Active)",
+    title: "JFT-Basic Full Practice Exam",
     status: 'active',
-    questions: questions.slice(0, 5), // A smaller set of questions
+    questions: questions.slice(0, 20), // A larger set of questions
   },
   {
-    title: "JFT-Basic Vocabulary Review (Archived)",
+    title: "JFT-Basic Vocabulary Review",
     status: 'archived',
-    questions: questions.filter(q => q.section === 'Script and Vocabulary').slice(0, 5),
+    questions: questions.filter(q => q.section === 'Script and Vocabulary').slice(0, 10),
   },
   {
-    title: "JFT-Basic Listening Practice (Active)",
+    title: "JFT-Basic Listening Practice",
     status: 'active',
-    questions: questions.filter(q => q.section === 'Listening Comprehension').slice(0, 5),
+    questions: questions.filter(q => q.section === 'Listening Comprehension').slice(0, 10),
+  },
+    {
+    title: "JFT-Basic Reading Practice",
+    status: 'archived',
+    questions: questions.filter(q => q.section === 'Reading Comprehension').slice(0, 10),
   },
 ];
 
@@ -192,5 +197,7 @@ export const getExamById = (id: string): Exam | undefined => {
   }
   return undefined;
 };
+
+    
 
     

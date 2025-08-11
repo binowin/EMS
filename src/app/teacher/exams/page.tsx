@@ -24,6 +24,8 @@ export default function ExamsPage() {
 
   const fetchExams = useCallback(() => {
     // This function is defined to be used as a callback on success operations.
+    // It is intentionally left empty because the onSnapshot listener will automatically
+    // update the state when data changes, so a manual re-fetch is not needed.
   }, []);
 
   useEffect(() => {
@@ -211,3 +213,5 @@ export default function ExamsPage() {
     </div>
   );
 }
+
+    
