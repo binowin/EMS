@@ -154,33 +154,35 @@ const questions: Question[] = [
   { id: 'rc15', section: 'Reading Comprehension', questionText: 'パーティーの食べ物は、ピザと寿司とサラダがあります。飲み物は、ジュースとお茶があります。質問：パーティーにない食べ物は何ですか。', choices: ['カレーライス', 'ピザ', '寿司', 'サラダ'], correctAnswer: 'カレーライス', allowReview: true, maxPlays: 0, },
 ];
 
-export const mockExam: Exam = {
-  id: 'jft-basic-01',
-  title: 'JFT-Basic Practice Exam',
-  status: 'active',
-  questions: questions,
-};
+const getQuestionsBySection = (section: ExamSection, count: number) => {
+    return questions.filter(q => q.section === section).slice(0, count);
+}
 
 export const sampleExamsForSeeding: Omit<Exam, 'id'>[] = [
   {
     title: "JFT-Basic Full Practice Exam",
     status: 'active',
-    questions: questions.slice(0, 20), // A larger set of questions
+    questions: [
+        ...getQuestionsBySection('Script and Vocabulary', 5),
+        ...getQuestionsBySection('Conversation and Expression', 5),
+        ...getQuestionsBySection('Listening Comprehension', 5),
+        ...getQuestionsBySection('Reading Comprehension', 5),
+    ],
   },
   {
     title: "JFT-Basic Vocabulary Review",
     status: 'archived',
-    questions: questions.filter(q => q.section === 'Script and Vocabulary').slice(0, 10),
+    questions: getQuestionsBySection('Script and Vocabulary', 10),
   },
   {
     title: "JFT-Basic Listening Practice",
     status: 'active',
-    questions: questions.filter(q => q.section === 'Listening Comprehension').slice(0, 10),
+    questions: getQuestionsBySection('Listening Comprehension', 10),
   },
-    {
+  {
     title: "JFT-Basic Reading Practice",
-    status: 'archived',
-    questions: questions.filter(q => q.section === 'Reading Comprehension').slice(0, 10),
+    status: 'active',
+    questions: getQuestionsBySection('Reading Comprehension', 10),
   },
 ];
 
@@ -191,13 +193,12 @@ export const SECTIONS_ORDER: ExamSection[] = [
   'Reading Comprehension',
 ];
 
+// This is a mock function, in a real app you would fetch this from a database
 export const getExamById = (id: string): Exam | undefined => {
-  if (id === mockExam.id) {
+  const allExams: Exam[] = sampleExamsForSeeding.map((e, i) => ({...e, id: `sample-${i}`}));
+  const mockExam = allExams.find(e => e.id === id);
+  if (mockExam) {
     return mockExam;
   }
   return undefined;
 };
-
-    
-
-    
