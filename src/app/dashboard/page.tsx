@@ -6,9 +6,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { FileText, PlusCircle, BarChart2, ArrowRight, BookOpen, Clock, CheckCircle } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import type { Exam, UserRole } from "@/lib/types";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { collection, query, where, getDocs, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -17,22 +17,22 @@ function StudentDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchActiveExams() {
-      try {
-        const q = query(collection(db, "exams"), where("status", "==", "active"));
-        const querySnapshot = await getDocs(q);
-        const examsData: Exam[] = querySnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        } as Exam));
-        setActiveExams(examsData);
-      } catch (error) {
-        console.error("Error fetching active exams: ", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchActiveExams();
+    setLoading(true);
+    const q = query(collection(db, "exams"), where("status", "==", "active"));
+    
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const examsData: Exam[] = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      } as Exam));
+      setActiveExams(examsData);
+      setLoading(false);
+    }, (error) => {
+      console.error("Error fetching active exams: ", error);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
   return (
