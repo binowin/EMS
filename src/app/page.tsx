@@ -35,7 +35,7 @@ export default function Home() {
                 </div>
               </div>
               <Image
- src="https://i.ibb.co/b3Dqb2Q/Lakyota-Education-1-1-750x500.png"
+                src="https://i.ibb.co/b3Dqb2Q/Lakyota-Education-1-1-750x500.png"
                 width="600"
                 height="400"
                 alt="Lakyota Education Hero Banner"
@@ -213,11 +213,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-
       </main>
-      <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
-        <p className="text-xs text-muted-foreground">&copy; LinX Digital Solutions. All rights reserved.</p>
-      </footer>
     </div>
   );
 }
