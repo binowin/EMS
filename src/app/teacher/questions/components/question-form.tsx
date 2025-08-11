@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type { Question } from '@/lib/types';
 import { SECTIONS_ORDER } from '@/lib/mock-data';
 import { Loader2, Trash2 } from 'lucide-react';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { addDoc, collection, doc, setDoc } from 'firebase/firestore';
@@ -40,12 +40,7 @@ interface QuestionFormProps {
   onSuccess?: () => void;
 }
 
-export default function QuestionForm({ question, trigger, onSuccess }: QuestionFormProps) {
-  const [isOpen, setIsOpen] = React.useState(false);
-  const { toast } = useToast();
-  const [isLoading, setIsLoading] = React.useState(false);
-
-  const defaultValues: QuestionFormValues = {
+const defaultValues: QuestionFormValues = {
     questionText: '',
     section: 'Script and Vocabulary',
     choices: [{ value: '' }, { value: '' }],
@@ -55,7 +50,12 @@ export default function QuestionForm({ question, trigger, onSuccess }: QuestionF
     imageUrl: '',
     allowReview: true,
     maxPlays: 0,
-  };
+};
+
+export default function QuestionForm({ question, trigger, onSuccess }: QuestionFormProps) {
+  const [isOpen, setIsOpen] = React.useState(false);
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = React.useState(false);
 
   const form = useForm<QuestionFormValues>({
     resolver: zodResolver(questionFormSchema),
@@ -70,7 +70,7 @@ export default function QuestionForm({ question, trigger, onSuccess }: QuestionF
             choices: question.choices.map(c => ({value: c}))
         } : defaultValues)
     }
-  }, [isOpen, question, form, defaultValues])
+  }, [isOpen, question, form])
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
