@@ -2,7 +2,7 @@
 'use client';
 
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
-import { initializeApp, getApps, getApp } from 'firebase/app';
+import { initializeApp, getApps, getApp, FirebaseOptions } from 'firebase/app';
 import { 
     getAuth,
     onAuthStateChanged, 
@@ -15,7 +15,7 @@ import {
 import type { User, UserRole } from '@/lib/types';
 
 // Your web app's Firebase configuration
-const firebaseConfig = {
+const firebaseConfig: FirebaseOptions = {
   apiKey: "AIzaSyCGBlG2LiS0fAsDhW66MSieRkYWz29tyvE",
   authDomain: "lakyota-education.firebaseapp.com",
   projectId: "lakyota-education",
@@ -31,7 +31,7 @@ const auth = getAuth(app);
 
 interface AuthContextType {
   user: User | null;
-  role: UserRole;
+  role: UserRole | null;
   loading: boolean;
   login: (email: string, password: string, role: UserRole) => Promise<void>;
   register: (email: string, password: string, name: string, role: UserRole) => Promise<void>;
@@ -42,7 +42,7 @@ export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [role, setRole] = useState<UserRole>('student');
+  const [role, setRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -52,6 +52,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // and retrieved here. For this mock, we'll store it in localStorage.
         const storedRole = localStorage.getItem('userRole') as UserRole | null;
         const userRole = storedRole || 'student';
+        
         setUser({
           uid: firebaseUser.uid,
           email: firebaseUser.email,
@@ -61,6 +62,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setRole(userRole);
       } else {
         setUser(null);
+        setRole(null);
       }
       setLoading(false);
     });
@@ -69,26 +71,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
   
   const login = async (email: string, password: string, role: UserRole) => {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    if(userCredential.user) {
-        localStorage.setItem('userRole', role);
-        setRole(role);
-    }
+    await signInWithEmailAndPassword(auth, email, password);
+    localStorage.setItem('userRole', role);
+    setRole(role);
   };
 
   const register = async (email: string, password: string, name: string, role: UserRole) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    if(userCredential.user) {
-        await updateProfile(userCredential.user, { displayName: name });
-        localStorage.setItem('userRole', role);
-        setUser({
-            uid: userCredential.user.uid,
-            email: userCredential.user.email,
-            name: name,
-            role: role
-        });
-        setRole(role);
-    }
+    await updateProfile(userCredential.user, { displayName: name });
+    
+    // Manually set user state after registration
+    localStorage.setItem('userRole', role);
+    setUser({
+        uid: userCredential.user.uid,
+        email: userCredential.user.email,
+        name: name,
+        role: role
+    });
+    setRole(role);
   };
 
   const logout = async () => {
