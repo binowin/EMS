@@ -34,6 +34,12 @@ const questionFormSchema = z.object({
 
 type QuestionFormValues = z.infer<typeof questionFormSchema>;
 
+interface QuestionFormProps {
+  question?: Question;
+  trigger: React.ReactNode;
+  onSuccess?: () => void;
+}
+
 const defaultValues: QuestionFormValues = {
     questionText: '',
     section: 'Script and Vocabulary',

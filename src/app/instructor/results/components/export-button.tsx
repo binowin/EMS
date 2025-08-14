@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ interface ExportButtonProps {
 
 export default function ExportButton({ data }: ExportButtonProps) {
     const convertToCSV = (objArray: any[]) => {
+        if (objArray.length === 0) return "";
         const array = typeof objArray != 'object' ? JSON.parse(objArray) : objArray;
         let str = '';
         const header = Object.keys(array[0]).join(',') + '\r\n';
@@ -26,6 +28,7 @@ export default function ExportButton({ data }: ExportButtonProps) {
     }
 
     const handleExport = () => {
+        if (data.length === 0) return;
         const csvData = convertToCSV(data);
         const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a");
@@ -39,7 +42,7 @@ export default function ExportButton({ data }: ExportButtonProps) {
     }
 
     return (
-        <Button onClick={handleExport}>
+        <Button onClick={handleExport} disabled={data.length === 0}>
             <Download className="mr-2 h-4 w-4" />
             Export to CSV
         </Button>

@@ -26,7 +26,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import QuestionForm from "@/app/instructor/questions/components/question-form"
+import QuestionForm from "./question-form"
 import { deleteDoc, doc } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 import { useToast } from "@/hooks/use-toast"
