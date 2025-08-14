@@ -103,10 +103,10 @@ function StudentDashboard() {
   );
 }
 
-function TeacherDashboard() {
+function InstructorDashboard() {
   return (
     <div className="p-4 md:p-8">
-      <h1 className="text-3xl font-bold mb-4 font-headline">Teacher Dashboard</h1>
+      <h1 className="text-3xl font-bold mb-4 font-headline">Instructor Dashboard</h1>
       <p className="text-muted-foreground mb-8">Manage your exams, questions, and view student results.</p>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -121,7 +121,7 @@ function TeacherDashboard() {
               Create, edit, and organize questions for all exam sections.
             </p>
             <Button variant="outline" size="sm" className="mt-4" asChild>
-                <Link href="/teacher/questions">Go to Questions</Link>
+                <Link href="/instructor/questions">Go to Questions</Link>
             </Button>
           </CardContent>
         </Card>
@@ -136,7 +136,7 @@ function TeacherDashboard() {
               Review student performance and export results.
             </p>
              <Button variant="outline" size="sm" className="mt-4" asChild>
-                <Link href="/teacher/results">View Results</Link>
+                <Link href="/instructor/results">View Results</Link>
             </Button>
           </CardContent>
         </Card>
@@ -151,7 +151,7 @@ function TeacherDashboard() {
               Manage and publish simulation exams for students.
             </p>
              <Button variant="outline" size="sm" className="mt-4" asChild>
-                <Link href="/teacher/exams">Manage Exams</Link>
+                <Link href="/instructor/exams">Manage Exams</Link>
             </Button>
           </CardContent>
         </Card>
@@ -176,7 +176,7 @@ export default function DashboardPage() {
 
   return (
     <div className="container mx-auto">
-      {role === 'student' ? <StudentDashboard /> : <TeacherDashboard />}
+      {role === 'student' ? <StudentDashboard /> : <InstructorDashboard />}
     </div>
   );
 }

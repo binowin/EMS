@@ -20,7 +20,7 @@ const formSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
   password: z.string().min(6),
-  role: z.enum(['student', 'teacher']),
+  role: z.enum(['student', 'instructor']),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -40,14 +40,14 @@ export default function RegisterPage() {
       name: "",
       email: "",
       password: "",
-      role: roleParam === 'teacher' ? 'teacher' : 'student',
+      role: roleParam === 'instructor' ? 'instructor' : 'student',
     },
   });
 
   useEffect(() => {
     const newRole = searchParams.get('role');
     if (newRole) {
-        form.setValue('role', newRole === 'teacher' ? 'teacher' : 'student');
+        form.setValue('role', newRole === 'instructor' ? 'instructor' : 'student');
     }
   }, [searchParams, form]);
 
@@ -149,9 +149,9 @@ export default function RegisterPage() {
                             </FormItem>
                             <FormItem className="flex items-center space-x-2">
                             <FormControl>
-                                <RadioGroupItem value="teacher" />
+                                <RadioGroupItem value="instructor" />
                             </FormControl>
-                            <FormLabel className="font-normal">Teacher</FormLabel>
+                            <FormLabel className="font-normal">Instructor</FormLabel>
                             </FormItem>
                         </RadioGroup>
                         </FormControl>

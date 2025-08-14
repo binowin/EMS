@@ -19,7 +19,7 @@ import { Eye, EyeOff } from "lucide-react";
 const formSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
-  role: z.enum(['student', 'teacher']),
+  role: z.enum(['student', 'instructor']),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -120,9 +120,9 @@ export default function LoginPage() {
                         </FormItem>
                         <FormItem className="flex items-center space-x-2">
                           <FormControl>
-                            <RadioGroupItem value="teacher" />
+                            <RadioGroupItem value="instructor" />
                           </FormControl>
-                          <FormLabel className="font-normal">Teacher</FormLabel>
+                          <FormLabel className="font-normal">Instructor</FormLabel>
                         </FormItem>
                       </RadioGroup>
                     </FormControl>

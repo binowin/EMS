@@ -1,5 +1,5 @@
 
-export type UserRole = 'student' | 'teacher';
+export type UserRole = 'student' | 'instructor';
 
 export interface User {
   uid: string;

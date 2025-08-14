@@ -18,7 +18,7 @@ export default function Home() {
                     Online Exam Platform
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    Our platform provides a realistic exam simulation, helping you prepare with confidence. For teachers, we offer robust tools to create and manage exams.
+                    Our platform provides a realistic exam simulation, helping you prepare with confidence. For instructors, we offer robust tools to create and manage exams.
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
@@ -28,8 +28,8 @@ export default function Home() {
                     </Link>
                   </Button>
                   <Button asChild variant="secondary" size="lg">
-                    <Link href="/register?role=teacher">
-                      Enter as a Teacher
+                    <Link href="/register?role=instructor">
+                      Enter as an Instructor
                     </Link>
                   </Button>
                 </div>
@@ -52,7 +52,7 @@ export default function Home() {
                 <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">Key Features</div>
                 <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">Everything You Need to Succeed</h2>
                 <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Our platform is packed with features designed for both students and teachers to have a seamless exam experience.
+                  Our platform is packed with features designed for both students and instructors to have a seamless exam experience.
                 </p>
               </div>
             </div>

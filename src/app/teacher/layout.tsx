@@ -6,9 +6,28 @@ import { usePathname } from "next/navigation";
 import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
 import { BarChart2, FileText, Home, Settings, Wand2, BookCopy } from "lucide-react";
 import { ReactNode } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
-export default function TeacherLayout({ children }: { children: ReactNode }) {
+export default function InstructorLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { role, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && role === 'student') {
+        router.push('/dashboard?role=student');
+    }
+  }, [role, loading, router])
+
+  if(loading || role !== 'instructor') {
+    return (
+        <div className="flex justify-center items-center h-screen">
+            <p>Loading...</p>
+        </div>
+    )
+  }
 
   return (
     <SidebarProvider>
@@ -17,39 +36,39 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === "/dashboard"}>
-                <Link href="/dashboard?role=teacher">
+                <Link href="/dashboard?role=instructor">
                   <Home />
                   <span>Dashboard</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname.startsWith("/teacher/questions")}>
-                <Link href="/teacher/questions">
+              <SidebarMenuButton asChild isActive={pathname.startsWith("/instructor/questions")}>
+                <Link href="/instructor/questions">
                   <FileText />
                   <span>Questions</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname.startsWith("/teacher/exams")}>
-                <Link href="/teacher/exams">
+              <SidebarMenuButton asChild isActive={pathname.startsWith("/instructor/exams")}>
+                <Link href="/instructor/exams">
                   <BookCopy />
                   <span>Exams</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname.startsWith("/teacher/results")}>
-                <Link href="/teacher/results">
+              <SidebarMenuButton asChild isActive={pathname.startsWith("/instructor/results")}>
+                <Link href="/instructor/results">
                   <BarChart2 />
                   <span>Results</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname.startsWith("/teacher/adaptive-tool")}>
-                <Link href="/teacher/adaptive-tool">
+              <SidebarMenuButton asChild isActive={pathname.startsWith("/instructor/adaptive-tool")}>
+                <Link href="/instructor/adaptive-tool">
                   <Wand2 />
                   <span>Adaptive Tool</span>
                 </Link>
