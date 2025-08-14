@@ -26,7 +26,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import QuestionForm from "./question-form"
+import QuestionForm from "@/app/instructor/questions/components/question-form"
 import { deleteDoc, doc } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 import { useToast } from "@/hooks/use-toast"
@@ -127,7 +127,7 @@ export default function QuestionTable({ data, onSuccess }: QuestionTableProps) {
   })
 
   return (
-    <div>
+    <div className="space-y-4">
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -172,7 +172,7 @@ export default function QuestionTable({ data, onSuccess }: QuestionTableProps) {
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-end space-x-2 py-4">
+      <div className="flex items-center justify-end space-x-2">
         <Button
           variant="outline"
           size="sm"

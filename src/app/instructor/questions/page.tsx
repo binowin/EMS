@@ -12,7 +12,7 @@ import DownloadQuestionsButton from "./components/download-questions-button";
 import ImportQuestionsButton from "./components/import-questions-button";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
-import QuestionForm from "./components/question-form";
+import QuestionForm from "@/app/instructor/questions/components/question-form";
 import { Input } from "@/components/ui/input";
 
 export default function QuestionsPage() {
